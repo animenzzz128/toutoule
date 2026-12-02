@@ -1,4 +1,4 @@
-import { ArrowUpRight, CircleHelp, Moon, Plus } from 'lucide-react';
+import { ArrowUpRight, CircleHelp, FileInput, Gavel, Moon, Plus, Quote, ScanSearch } from 'lucide-react';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Decision } from './components/Decision';
@@ -10,10 +10,8 @@ import { StepBar } from './components/StepBar';
 import { STRINGS, type Lang } from './i18n';
 import { startTour } from './tour';
 import type { Data, Decision as D } from './types';
-import { Logo, store } from './ui';
+import { Logo, StepLabel, enter, slide, store } from './ui';
 
-// Motion reports a change of state and nothing else: short, no springs, no entrance.
-export const quick = { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] as const };
 
 export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean }) {
   const [lang, setLang] = useState<Lang>(() => store.get('ttl-lang', navigator.language?.startsWith('zh') ? 'zh' : 'en'));
@@ -67,7 +65,7 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
   };
 
   return (
-    <MotionConfig reducedMotion="user" transition={quick}>
+    <MotionConfig reducedMotion="user">
       <header className="topbar">
         <div className="wrap topbar-in">
           <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); scrollTo({ top: 0 }); }}>
@@ -75,7 +73,7 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
             <span>{t.brand}</span>
           </a>
           <nav className="tools" aria-label="App">
-            <button className="btn ghost" onClick={() => setDialog(true)}><Plus size={16} aria-hidden="true" />{t.newPosting}</button>
+            <motion.button className="btn ghost" onClick={() => setDialog(true)} whileHover={{ y: -1 }} whileTap={{ y: 1 }}><Plus size={16} aria-hidden="true" />{t.newPosting}</motion.button>
             <button className="icon-btn" aria-label={t.guide} title={t.guide} onClick={() => startTour(t, () => store.set('ttl-toured', true))}><CircleHelp size={18} aria-hidden="true" /></button>
             <button className="icon-btn" aria-label={t.theme} title={t.theme} onClick={toggleTheme}><Moon size={18} aria-hidden="true" /></button>
             <button className="icon-btn lang" aria-label="Language / 语言" onClick={() => setLang(lang === 'en' ? 'zh' : 'en')}>{t.langLabel}</button>
@@ -84,16 +82,25 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
       </header>
 
       <main className="wrap main" id="top">
-        <h1 className="headline">{t.h1}</h1>
+        <motion.h1 className="headline" variants={enter} custom={0} initial="hidden" animate="shown">
+          {t.h1a}{' '}
+          <span className="hl">
+            <motion.span className="hl-band" aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.45, duration: 0.7, ease: [0.65, 0, 0.35, 1] }} />
+            <span className="hl-text">{t.h1b}</span>
+          </span>
+          <motion.span className="h-tag" aria-hidden="true" initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 1.05, type: 'spring', stiffness: 260, damping: 14 }}>
+            <Quote size={16} />
+          </motion.span>
+        </motion.h1>
 
-        <section id="step-input" className="picker" aria-labelledby="h-input">
-          <h2 id="h-input" className="sr-only">{t.s1}</h2>
+        <motion.section id="step-input" className="picker" aria-labelledby="h-input" variants={enter} custom={1} initial="hidden" animate="shown">
+          <StepLabel id="h-input" n={1} title={t.s1} tag={t.input} tone="input" icon={FileInput} />
           <LayoutGroup id="cases">
             <div className="tabs" role="group" aria-label={t.s1}>
               {data.cases.map((x) => (
                 <button key={x.id} className="tab" aria-pressed={x.id === id} onClick={() => pick(x.id)}>
                   {x.view.company}
-                  {x.id === id && <motion.span layoutId="tab-line" className="tab-line" />}
+                  {x.id === id && <motion.span layoutId="tab-line" className="tab-line" transition={slide} />}
                 </button>
               ))}
               <button className="tab add" onClick={() => setDialog(true)}><Plus size={14} aria-hidden="true" />{t.own}</button>
@@ -106,26 +113,26 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
               <a href={v.url} target="_blank" rel="noopener noreferrer" aria-label={t.open} title={t.open}><ArrowUpRight size={16} aria-hidden="true" /></a>
             )}
           </div>
-        </section>
+        </motion.section>
 
         <div className="layout">
-          <section id="step-result" className="result" aria-labelledby="h-result">
-            <h2 id="h-result" className="sr-only">{t.s2}</h2>
+          <motion.section id="step-result" className="result" aria-labelledby="h-result" variants={enter} custom={2} initial="hidden" animate="shown">
+            <StepLabel id="h-result" n={2} title={t.s2} tag={t.output} tone="output" icon={ScanSearch} />
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={c.id} className="result-in" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <motion.div key={c.id} className="result-in" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}>
                 <div id="step-output"><Verdict c={c} t={t} active={active} onFlag={setActive} /></div>
                 <div id="step-evidence"><Evidence c={c} t={t} active={active} setActive={setActive} /></div>
               </motion.div>
             </AnimatePresence>
-          </section>
+          </motion.section>
 
-          <aside className="side">
+          <motion.aside className="side" variants={enter} custom={3} initial="hidden" animate="shown">
             <section className="panel" id="step-decide" aria-labelledby="h-decide">
-              <h2 id="h-decide" className="panel-title">{t.s3}</h2>
+              <StepLabel id="h-decide" n={3} title={t.s3} tag={t.you} tone="you" icon={Gavel} />
               <Decision key={c.id} c={c} t={t} decision={decisions[c.id]} onDecide={decide} onUndo={undo} />
             </section>
             <FitPanel key={c.id} c={c} t={t} weights={data.weights} />
-          </aside>
+          </motion.aside>
         </div>
       </main>
 
@@ -143,7 +150,7 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
       />
       <AnimatePresence>
         {toast && (
-          <motion.div className="toast" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="toast" role="status" initial={{ opacity: 0, y: 20, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }} exit={{ opacity: 0, y: 20, x: '-50%' }} transition={slide}>
             {toast}
           </motion.div>
         )}

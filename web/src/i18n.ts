@@ -5,7 +5,11 @@ export type Lang = 'en' | 'zh';
 
 const en = {
   brand: 'TouTouLe',
-  h1: 'Every answer, quoted from the posting',
+  h1a: 'Every answer,',
+  h1b: 'quoted from the posting',
+  input: 'Input',
+  output: 'Output',
+  you: 'Your call',
   newPosting: 'New posting',
   savedRun: 'Saved run, sample résumé',
   savedRunZh: 'Saved run, Chinese sample résumé',
@@ -18,7 +22,7 @@ const en = {
   own: 'Paste your own',
   open: 'Open the original posting',
   facts: 'Key facts stated',
-  factsHint: 'Deal-breaker facts the posting states: deadline, visa, graduation window, application cap, materials.',
+  factsHint: 'Of the 5 deal-breaker facts, how many the posting states.',
   postingText: 'Posting text',
   flags: 'Rule flags',
   flagsHint: 'Decided by tested rules, not the AI',
@@ -101,7 +105,11 @@ export type Strings = typeof en;
 
 const zh: Strings = {
   brand: '投投乐',
-  h1: '每个答案，都引自原文',
+  h1a: '每个答案，',
+  h1b: '都引自原文',
+  input: '输入',
+  output: '输出',
+  you: '你来定',
   newPosting: '新建职位',
   savedRun: '已保存结果（示例简历）',
   savedRunZh: '已保存结果（中文示例简历）',
@@ -114,7 +122,7 @@ const zh: Strings = {
   own: '粘贴我的 JD',
   open: '打开原职位页面',
   facts: '关键信息已写明',
-  factsHint: '决定投不投的关键信息：截止日期、签证、毕业时间、投递上限、所需材料。',
+  factsHint: '5 项决定投不投的关键信息里，JD 写明了几项。',
   postingText: '职位原文',
   flags: '规则提示',
   flagsHint: '由测试过的规则判断，不由 AI 判断',

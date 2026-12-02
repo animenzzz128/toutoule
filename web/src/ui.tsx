@@ -1,4 +1,8 @@
-// Small shared pieces: the logo and safe browser storage.
+import type { LucideIcon } from 'lucide-react';
+import { animate, useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
+
+// Small shared pieces: the logo, safe browser storage, shared motion, a count-up number, icon tiles and step labels.
 
 /** A posting card with a highlighter stroke and a tick: read the posting, check it, trust it. */
 export function Logo({ size = 40 }: { size?: number }) {
@@ -33,3 +37,52 @@ export const store = {
     }
   },
 };
+
+/** Shared motion: one entrance, a beat apart per region, and the springs indicators use. */
+export const ease = [0.2, 0.8, 0.2, 1] as const;
+export const enter = {
+  hidden: { opacity: 0, y: 16 },
+  shown: (i: number) => ({ opacity: 1, y: 0, transition: { delay: 0.08 * i, duration: 0.5, ease } }),
+};
+export const slide = { type: 'spring', stiffness: 380, damping: 30 } as const;
+
+/** A number that counts up to its value whenever the value changes. */
+export function CountUp({ value }: { value: number }) {
+  const reduce = useReducedMotion();
+  const [shown, setShown] = useState(reduce ? value : 0);
+  useEffect(() => {
+    if (reduce) {
+      setShown(value);
+      return;
+    }
+    const controls = animate(0, value, { duration: 0.9, ease, onUpdate: (v) => setShown(Math.round(v)) });
+    return () => controls.stop();
+  }, [value, reduce]);
+  return <span className="tnum">{shown}</span>;
+}
+
+type Tone = 'input' | 'output' | 'you';
+
+/** An icon in a small round tile, drawn in the tone of the part it heads. */
+export function Coin({ icon: Icon, tone }: { icon: LucideIcon; tone: Tone | 'plain' }) {
+  return (
+    <span className={`coin c-${tone}`} aria-hidden="true">
+      <Icon size={16} strokeWidth={2} />
+    </span>
+  );
+}
+
+/**
+ * A step's heading: its number, its name, and a tag that says whose part it is (what you put
+ * in, what TouTouLe gives back, or your call), each with its own icon.
+ */
+export function StepLabel(props: { id: string; n: number; title: string; tag: string; tone: Tone; icon: LucideIcon }) {
+  const Icon = props.icon;
+  return (
+    <div className="step">
+      <span className={`num t-${props.tone}`} aria-hidden="true">{props.n}</span>
+      <h2 id={props.id}>{props.title}</h2>
+      <span className={`tag t-${props.tone}`}><Icon size={13} aria-hidden="true" />{props.tag}</span>
+    </div>
+  );
+}

@@ -517,6 +517,13 @@ highlights.
 **Consequences.** About 12 hours. The fit score becomes visually secondary, which matches
 D-010 (it is not calibrated). The guided tour's copy is rewritten for the new layout.
 
+**Amended 2026-12-02 (F6b, #91).** The owner reviewed the merged layout and judged it too
+plain: keep the clearer structure, bring back motion, animation and icons. Point 2's
+"motion only for state changes" is withdrawn: the page enters once, numbers count up, bars
+grow, and icons head each panel and step. What stays from the audit: the layout, the
+accessibility fixes, the honest copy, and motion limited to transform and opacity with a
+reduced-motion fallback.
+
 ---
 
 ## Template for new entries

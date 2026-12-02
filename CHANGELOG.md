@@ -20,6 +20,13 @@ follow [Semantic Versioning](https://semver.org/).
   the posting, one SCARCE flag (R4, application cap).
 
 ### Changed
+- **Web app motion and icons return (D-019, F6b):** the evidence-first layout keeps its
+  structure and gets its character back. Each region is labelled with its step, an icon and
+  whose part it is (input, output, your call); the input region is drawn as a dashed outline.
+  Panels carry icon tiles; the headline's "quoted from the posting" is swept in with the same
+  lime highlighter the posting uses; the page enters in a short stagger; numbers count up; fit
+  bars and fact segments grow; tabs and toggles slide on springs; Approve pops a check. Motion
+  stays on transform and opacity, and reduced motion turns it off.
 - **Web app leads with the evidence (D-019, F6):** the extracted fields now sit beside the
   posting, with each answer highlighted where it was quoted, on the first screen; the rule
   flags come first, as the eligibility answer; fit by résumé version moves to the side column
