@@ -1,8 +1,9 @@
-import { Check } from 'lucide-react';
+import { Check, Quote } from 'lucide-react';
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Strings } from '../i18n';
 import type { Case } from '../types';
+import { Coin, ease, slide } from '../ui';
 
 interface Mark {
   key: string;
@@ -54,15 +55,18 @@ export function Evidence(props: { c: Case; t: Strings; active: string | null; se
   return (
     <div className="evidence panel">
       <div className="evidence-head">
-        <div>
-          <h3>{t.evidence}</h3>
-          <p className="note-line">{t.evidenceHint}</p>
+        <div className="panel-head">
+          <Coin icon={Quote} tone="output" />
+          <div>
+            <h3>{t.evidence}</h3>
+            <p className="note-line">{t.evidenceHint}</p>
+          </div>
         </div>
         <LayoutGroup id="scope">
           <span className="seg" role="group" aria-label={t.evidence}>
             {(['key', 'all'] as const).map((s) => (
               <button key={s} aria-pressed={scope === s} onClick={() => setScope(s)}>
-                {scope === s && <motion.span layoutId="seg-bg" className="seg-bg" />}
+                {scope === s && <motion.span layoutId="seg-bg" className="seg-bg" transition={slide} />}
                 <span>{s === 'key' ? t.key : t.all}</span>
               </button>
             ))}
@@ -71,25 +75,27 @@ export function Evidence(props: { c: Case; t: Strings; active: string | null; se
       </div>
 
       <ul className="fields">
-        {fields.map((f) => (
-          <li key={f.name}>
+        {fields.map((f, i) => (
+          <motion.li key={f.name} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.04, duration: 0.35, ease }}>
             {f.stated ? (
-              <button
+              <motion.button
                 className={'field' + (active === f.name ? ' active' : '')}
                 aria-pressed={active === f.name}
                 onClick={() => setActive(active === f.name ? null : f.name)}
+                whileHover={{ x: 3 }}
+                whileTap={{ scale: 0.98 }}
               >
                 <small>{t.fields[f.name] ?? f.name}</small>
                 <b>{f.value}</b>
                 {f.span && <span className="found" role="img" aria-label={t.verified} title={t.verified}><Check size={14} /></span>}
-              </button>
+              </motion.button>
             ) : (
               <div className="field static">
                 <small>{t.fields[f.name] ?? f.name}</small>
                 <span className="ns">{t.notStated}</span>
               </div>
             )}
-          </li>
+          </motion.li>
         ))}
       </ul>
 
