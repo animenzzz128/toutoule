@@ -3,6 +3,11 @@
 **Date:** 2026-10-27 · **Decision:** [D-014](06_DECISION_LOG.md) · **Supersedes:** Phases 2–3 of
 [`04_EXECUTION_PLAN.md`](04_EXECUTION_PLAN.md) (kept for the record)
 
+> **Amended 2026-12-02 ([D-016](06_DECISION_LOG.md)).** Phases B and C did not start on the
+> dates below. New order: **Phase F** (static showcase on GitHub Pages) now, then Phase B
+> (B1, B2 first), then C1 and C2a–c. **Phases D and E are cut.** Phase G (live backend) is
+> optional and later. The tables below are kept as written; §3a has the new phases.
+
 ## 中文摘要
 
 M1 已交付：证据核验、分层 eval、规则判资格都已上线，但 0% 幻觉与打分校准两个目标未达成，且
@@ -142,6 +147,27 @@ email links.
 | E2 5-person pilot | Claude | [#73](https://github.com/animenzzz128/toutoule/issues/73) |
 | E3 Case study (EN + 中文) and 3-minute video | Claude | [#74](https://github.com/animenzzz128/toutoule/issues/74) |
 | E4 Sponsorship-history prior (reference only, never a flag) | Codex | [#75](https://github.com/animenzzz128/toutoule/issues/75) |
+
+### 3a. Amendment 2026-12-02 (D-016)
+
+#### Phase F — Static showcase · 2026-12-02 → · ~6 h, hard stop 12 h
+
+| Task | Files | Done when |
+|---|---|---|
+| F0 D-016, ADR-010, this amendment, `web/**` in the lane table | docs, `CLAUDE.md`, `AGENTS.md` | Merged |
+| F1 Site build + Jinja2 | `src/toutoule/site.py`, `src/toutoule/demo.py`, `tests/test_site.py`, dependencies | Tests: stated fields render their quote, unstated fields render "Not stated", flags name their rule, outside text is escaped |
+| F2 Templates and CSS | `web/**` | Home and one page per case; readable on a phone; no JavaScript |
+| F3 Pages deploy | `.github/workflows/pages.yml`, `.github/workflows/ci.yml` | Push to `main` publishes; PR CI builds the site |
+| F4 Front door | `README.md`, `CHANGELOG.md` | README points to Pages first, Streamlit second |
+
+#### Phase G — Live "try your own posting" · optional, after Phase C
+
+| Task | Done when |
+|---|---|
+| G0 ADR-011: host (Hugging Face Spaces, Render, Railway/Fly.io), prices re-checked that day | ADR merged |
+| G1 Minimal API wrapping `triage.run_triage` on the sample profile; key in the host's secret store | Same verification and rules as the app; failure paths tested |
+| G2 Per-IP and per-day call caps, input length cap, Anthropic monthly spend limit | A capped call returns a clear "unavailable" answer, tested |
+| G3 "Try it" form on the static site | Backend down or capped shows a notice; saved cases still work |
 
 ### Scope-cut order
 

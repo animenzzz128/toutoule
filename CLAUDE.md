@@ -58,7 +58,7 @@ Codex lane. Ownership is by path, so no file ever has two owners. Plan:
 | Path | Owner |
 |---|---|
 | `docs/**`, `README.md`, `CHANGELOG.md`, `CLAUDE.md`, `AGENTS.md` | Claude |
-| `app/**`, `.streamlit/**`, `tests/test_app.py`, `tests/test_ui.py` | Claude |
+| `app/**`, `.streamlit/**`, `web/**`, `tests/test_app.py`, `tests/test_ui.py` | Claude |
 | `data/eval/raw/**`, `data/eval/labels/**`, `data/eval/heldout/**`, `data/eval/cases.csv`, `data/eval/human_scores*.csv`, `data/profile/**` | Claude |
 | GitHub issues, milestones, labels, releases, tags; `version` in `pyproject.toml` at release | Claude |
 | `src/toutoule/**`, all other `tests/**` and `tests/fixtures/**` | Codex |

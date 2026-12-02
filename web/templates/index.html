@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block main %}
+{% set featured = records[0] %}
+<section class="hero">
+  <h1>Every answer quotes the job posting.</h1>
+  <p class="lede">TouTouLe reads a job posting and pulls out the fields that decide whether
+  an application is worth sending: deadline, visa sponsorship, graduation window,
+  application cap. Each one comes with the exact sentence it was taken from. Code checks
+  that the sentence is really in the posting, and tested rules, not the model, decide
+  eligibility.</p>
+
+  <figure class="excerpt">
+    <figcaption>From the saved {{ featured.case.company }} case</figcaption>
+    {% for item in featured.view.critical if item.stated %}
+    {% if loop.index <= 3 %}
+    <div class="excerpt-row">
+      <p class="margin-note">{{ item.name | label }}<br><strong>{{ item.value }}</strong></p>
+      <blockquote class="quote"><mark>{{ item.evidence }}</mark></blockquote>
+    </div>
+    {% endif %}
+    {% endfor %}
+    <a class="open-case" href="cases/{{ featured.case.id }}.html">Open the full {{ featured.case.company }} case</a>
+  </figure>
+</section>
+
+<section>
+  <h2>Saved cases</h2>
+  <p class="note">Computed on {{ featured.built_on.isoformat() }} with {{ featured.extraction_model }}
+  for extraction and {{ featured.score_model }} for résumé fit, on a redacted sample profile.</p>
+  <ul class="cases">
+    {% for record in records %}
+    {% set counts = summary(record.view) %}
+    <li>
+      <a href="cases/{{ record.case.id }}.html">
+        <span class="case-company">{{ record.case.company }}</span>
+        <span class="case-title">{{ record.case.title }}</span>
+      </a>
+      <dl class="counts">
+        <div><dt>Critical fields stated</dt><dd>{{ counts.stated }}</dd></div>
+        <div><dt>Rule flags</dt><dd>{{ counts.flags }}</dd></div>
+        <div><dt>Best résumé fit</dt><dd>{{ counts.fit }}</dd></div>
+      </dl>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section>
+  <h2>How a posting is triaged</h2>
+  <ol class="steps">
+    <li><strong>Extract with evidence.</strong> The model fills a fixed schema. Every field it
+    says is stated must carry a verbatim quote, and "Not stated" is a value of its own.</li>
+    <li><strong>Verify in code.</strong> Each quote must appear in the posting. A field whose
+    quote is not found becomes "Not stated" and is logged as a violation.</li>
+    <li><strong>Rules decide eligibility.</strong> Six deterministic rules flag visa,
+    graduation-window, degree and deadline problems and application caps. A field that is
+    not stated never excludes a job.</li>
+    <li><strong>Score résumé fit.</strong> The model rates three dimensions per résumé
+    version; code computes the total and checks both quotes of every evidence pair.</li>
+    <li><strong>A person decides.</strong> Nothing reaches the tracker without approval, and
+    nothing is ever submitted.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Measured on 50 real postings</h2>
+  <table class="results">
+    <thead><tr><th scope="col">Metric</th><th scope="col">Plain-prompt baseline</th><th scope="col">Shipped (v4)</th><th scope="col">Target</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Critical fields hallucinated</th><td>20 of 249</td><td>6 to 8 of 249</td><td>0, not met</td></tr>
+      <tr><th scope="row">Critical fields missed</th><td>5 of 67</td><td>5 to 6 of 67</td><td>10% or less, met</td></tr>
+      <tr><th scope="row">Fit score within 10 points of my own</th><td>not measured</td><td>3 of 20</td><td>14 of 20, not met</td></tr>
+    </tbody>
+  </table>
+  <p class="note">All numbers are in-sample: prompts were tuned on the same postings they are
+  scored on. The fit-score miss is explained in the
+  <a href="https://github.com/animenzzz128/toutoule/blob/main/docs/eval/scoring.md">scoring write-up</a>;
+  every run is in the <a href="https://github.com/animenzzz128/toutoule/blob/main/docs/eval/iteration_log.md">iteration log</a>.</p>
+</section>
+{% endblock %}

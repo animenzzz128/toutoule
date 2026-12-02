@@ -386,6 +386,42 @@ window.
 
 ---
 
+## D-016 · 2026-12-02 · Re-baseline after a five-week stall; move the public demo to a static GitHub Pages site
+
+**Context.** Phase A shipped v0.1.2 on 2026-10-27. Phases B and C (21 issues) did not start;
+Roadmap v2 planned Phase C to end 2026-12-01. The public demo runs on Streamlit Community
+Cloud, whose free tier hibernates, so a first-time visitor can land on a wake-up screen, and
+the owner judged the current page not good enough to show. A4 already made the demo work
+without API calls by saving three precomputed cases.
+
+**Options.** (a) Keep the plan and dates. (b) Re-baseline: a static showcase now, then B1 and
+B2, with Phases D and E cut. (c) Rebuild the full app in a JS framework with a hosted backend.
+
+**Decision.** (b), chosen by the owner on 2026-12-02.
+1. *Phase F now:* a static showcase on GitHub Pages, rendered at build time from
+   `data/demo/*.json` by `toutoule.site` and Jinja2 templates in `web/` (ADR-010). The public
+   site makes no model call; Streamlit remains the local working tool. Timebox 6 h, hard
+   stop 12 h.
+2. *Then Phase B* restarts with B1 and B2 (never cut). Phase C keeps C1 and C2a–c only.
+3. *Cut:* Phases D and E, per the roadmap's cut order.
+4. *Phase G, optional and later:* a "try your own posting" button that calls a small Python
+   backend holding the API key, with call and spend caps; the page falls back to the saved
+   cases when it is down. The host is chosen in its own ADR (ADR-011) with prices re-checked
+   that day.
+5. *One window.* Work returns to one agent window until two PRs merge in a week (D-014's exit
+   clause). This phase was built in one window across both lanes' paths.
+
+(c) was rejected for the reasons in D-013 and ADR-001, and because a hosted backend brings
+back the API-budget failure that A4 removed.
+
+**Consequences.** ADR-010 amends ADR-001 to allow a build-time static site (not a frontend
+framework). `web/**` joins the Claude lane; `src/toutoule/site.py` and its test the Codex
+lane. Jinja2 becomes a declared dependency. The Streamlit Cloud deployment stays for a week
+after Pages goes live, then is reviewed. B1 and B2 start a week later than they could have,
+so the site shows the M1 numbers with their caveats until B1 lands.
+
+---
+
 ## Template for new entries
 
 ```markdown

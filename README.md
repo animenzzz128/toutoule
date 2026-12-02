@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/animenzzz128/toutoule/actions/workflows/ci.yml/badge.svg)](https://github.com/animenzzz128/toutoule/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/animenzzz128/toutoule)](https://github.com/animenzzz128/toutoule/releases)
+[![Showcase](https://img.shields.io/badge/showcase-GitHub%20Pages-18211e)](https://animenzzz128.github.io/toutoule/)
 [![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://toutoule-uz7gtw3pxwffgea8l8mgwq.streamlit.app/)
 
 **Paste a job posting and get a decision record you can check: every critical field quotes
@@ -156,10 +157,15 @@ sidebar toggle is disabled and says which profile is in use.*
 
 ## Live demo
 
-[toutoule-uz7gtw3pxwffgea8l8mgwq.streamlit.app](https://toutoule-uz7gtw3pxwffgea8l8mgwq.streamlit.app/)
+**Showcase: [animenzzz128.github.io/toutoule](https://animenzzz128.github.io/toutoule/).**
+Three saved cases with every quote, rule flag and fit score, rendered to static pages at build
+time. It loads instantly and makes no model call
+([ADR-010](docs/adr/010-static-showcase.md), [D-016](docs/06_DECISION_LOG.md)).
 
-It runs on a redacted sample profile, not my real résumés, and may stop answering once its
-monthly API budget is used up.
+**Try your own posting:** run the app locally (below), or use the Streamlit deployment at
+[toutoule-uz7gtw3pxwffgea8l8mgwq.streamlit.app](https://toutoule-uz7gtw3pxwffgea8l8mgwq.streamlit.app/).
+It may take a moment to wake up and may stop answering once its monthly API budget is used up.
+Both run on a redacted sample profile, not my real résumés.
 
 ## What this does not claim
 
