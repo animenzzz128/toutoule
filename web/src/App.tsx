@@ -55,7 +55,6 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
     const next = { ...decisions, [c.id]: d };
     setDecisions(next);
     store.set('ttl-decisions', next);
-    setToast(d.action === 'approved' ? t.approved : t.rejected);
   };
   const undo = () => {
     const next = { ...decisions };
@@ -105,7 +104,7 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
             <div className="grid">
               <div className="col">
                 <motion.section id="step-input" variants={enter} custom={1} initial="hidden" animate="shown">
-                  <StepHeader n={1} title={t.s1} hint={t.s1hint} tag={t.input} tone="input" />
+                  <StepHeader n={1} title={t.s1} tone="input" />
                   <div className="input">
                     <LayoutGroup id="cases">
                       <div className="tabs" role="group" aria-label={t.s1}>
@@ -129,7 +128,7 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
                 </motion.section>
 
                 <motion.section id="step-result" variants={enter} custom={2} initial="hidden" animate="shown">
-                  <StepHeader n={2} title={t.s2} hint={t.s2hint} tag={t.output} tone="output" />
+                  <StepHeader n={2} title={t.s2} tone="output" />
                   <AnimatePresence mode="wait">
                     <motion.div key={c.id} className="output" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}>
                       <div id="step-output"><ResultCards c={c} t={t} onFlag={setActive} /></div>
@@ -141,7 +140,7 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
 
               <motion.div className="col side" variants={enter} custom={3} initial="hidden" animate="shown">
                 <section className="side-card" id="step-decide">
-                  <StepHeader n={3} title={t.s3} hint={t.s3hint} tag={t.you} tone="you" />
+                  <StepHeader n={3} title={t.s3} tone="you" />
                   <Decision key={c.id} c={c} t={t} decision={decisions[c.id]} onDecide={decide} onUndo={undo} />
                 </section>
                 <FitPanel key={c.id} c={c} t={t} weights={data.weights} />

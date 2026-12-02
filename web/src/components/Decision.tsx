@@ -21,7 +21,7 @@ export function Decision(props: { c: Case; t: Strings; decision?: D; onDecide: (
             {decision.action === 'approved' ? <CircleCheck size={18} /> : <CircleX size={18} />}
             <span>
               {decision.action === 'approved' ? t.approved : t.rejected}
-              {decision.reason ? ` · ${t.reasons[decision.reason]}` : ''}
+              {decision.reason ? `${t.colon}${t.reasons[decision.reason]}` : ''}
             </span>
             <button onClick={onUndo}>{t.undo}</button>
           </div>
@@ -47,6 +47,7 @@ export function Decision(props: { c: Case; t: Strings; decision?: D; onDecide: (
           <motion.button className="btn no" disabled={!reason} onClick={() => onDecide({ action: 'rejected', reason })} whileTap={{ scale: 0.97 }}>
             {t.reject}
           </motion.button>
+          <p className="fine">{t.s3hint}</p>
         </motion.div>
       )}
     </AnimatePresence>

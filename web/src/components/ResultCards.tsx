@@ -39,7 +39,7 @@ export function ResultCards({ c, t, onFlag }: { c: Case; t: Strings; onFlag: (ke
         </div>
         <div className="big">
           <b><CountUp value={best.score} /></b>
-          <small>/ 100 · {t.versions[best.resume_version] ?? best.resume_version}</small>
+          <small>/ 100<br />{t.versions[best.resume_version] ?? best.resume_version}</small>
         </div>
         <div className="pills" aria-hidden="true">
           {Array.from({ length: 10 }, (_, i) => (
