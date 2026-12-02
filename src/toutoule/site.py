@@ -1,103 +1,101 @@
-"""The static showcase (D-016, ADR-010): saved demo cases rendered to plain HTML.
+"""Export the saved demo cases for the web app (D-017, ADR-012).
 
-Runs at build time only, in CI and on a laptop, never on a request. It reads data/demo
-through demo.list_records(), so the validation that guards the Streamlit examples guards
-the site too, and it makes no model call.
+The app in web/ only displays. Everything it shows about evidence comes from here: the
+posting text, and where each verified quote sits in it, found with the same normalization
+that verified the quote (extract.normalize_text). Runs at build time; makes no model call.
 
-    uv run python -m toutoule.site --out _site
+    uv run python -m toutoule.site --out web/public
 """
 
 import argparse
-import shutil
+import json
 from pathlib import Path
+from typing import Any
 
-from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from toutoule import config, demo, evalset, redflags
+from toutoule.extract import normalize_text
 
-from toutoule import config, demo, redflags, triage
+Span = tuple[int, int] | None
 
-WEB_DIR = Path(__file__).parents[2] / "web"
-SEVERITIES = ("HARD", "SCARCE", "URGENT")
-
-
-def field_label(name: str) -> str:
-    """'graduation_window' -> 'Graduation window'. Field names are ours, not the posting's."""
-    return name.replace("_", " ").capitalize()
+# Cases named here come first, in this order (the Chinese case second, D-017); any other
+# saved case follows in file order.
+ORDER = ("cnc-01", "cnp-11")
 
 
-def safe_url(url: str) -> str | None:
-    """A posting URL as a link target, or None. Only web addresses become links, so a
-    pasted "javascript:" URL can never run code on click; the page shows it as text."""
-    return url if url.startswith(("https://", "http://")) else None
+def posting_text(raw: str) -> str:
+    """The posting as the app shows it: each line normalized, blank lines dropped.
+
+    Lines are joined with "\\n", one character, so the text read with every "\\n" as a space
+    is exactly what normalize_text makes of the whole posting, position for position.
+    """
+    lines = (normalize_text(line) for line in raw.splitlines())
+    return "\n".join(line for line in lines if line)
 
 
-def summary(view: triage.TriageView) -> dict[str, str]:
-    """The three counts at the top of a case: the same ones the Streamlit page shows."""
-    stated = sum(item.stated for item in view.critical)
-    flags = [
-        f"{count} {name}"
-        for name in SEVERITIES
-        if (count := sum(flag.severity == name for flag in view.flags))
-    ]
-    best = max((item.score for item in view.scores), default=None)
+def find_span(text: str, quote: str | None) -> Span:
+    """Start and end of a quote in the posting text, or None when it is not there.
+
+    None is a real answer: the app then shows no highlight, never a guessed one.
+    """
+    if not quote:
+        return None
+    needle = normalize_text(quote)
+    start = text.replace("\n", " ").find(needle)
+    return None if start < 0 or not needle else (start, start + len(needle))
+
+
+def case_payload(record: demo.DemoRecord, raw: str) -> dict[str, Any]:
+    text = posting_text(raw)
+    view = record.view.model_dump(mode="json")
+    for field in [*view["critical"], *view["other"]]:
+        field["span"] = find_span(text, field["evidence"]) if field["stated"] else None
+    for flag in view["flags"]:
+        flag["span"] = find_span(text, flag["evidence"])
+    for item in view["scores"]:
+        for pair in item["verified_pairs"]:
+            pair["span"] = find_span(text, pair["requirement"])
     return {
-        "stated": f"{stated} of {len(view.critical)}",
-        "flags": ", ".join(flags) or "none",
-        "fit": "not scored" if best is None else f"{best} / 100",
+        "id": record.case.id,
+        "market": record.case.market,
+        "built_on": record.built_on.isoformat(),
+        "extraction_model": record.extraction_model,
+        "score_model": record.score_model,
+        "resume_language": record.resume_language,
+        "source": text,
+        "view": view,
     }
 
 
-def environment() -> Environment:
-    """Jinja2 with autoescaping on: company, title, quotes and URLs come from postings, so
-    every one is shown as text, never read as HTML. StrictUndefined turns a misspelt
-    template variable into an error at build time instead of a silent blank."""
-    env = Environment(
-        loader=FileSystemLoader(WEB_DIR / "templates"),
-        autoescape=True,
-        undefined=StrictUndefined,
-        trim_blocks=True,
-        lstrip_blocks=True,
+def export(out: Path, raw_dir: Path = evalset.EVAL_DIR / "raw") -> Path:
+    """Write cases.json into out and return its path."""
+    records = sorted(
+        demo.list_records(),
+        key=lambda r: ORDER.index(r.case.id) if r.case.id in ORDER else len(ORDER),
     )
-    env.filters["label"] = field_label
-    env.globals.update(
-        rules=redflags.RULE_DESCRIPTIONS,
-        weights=config.SCORE_WEIGHTS,
-        safe_url=safe_url,
-        summary=summary,
-    )
-    return env
-
-
-def build(out: Path) -> list[Path]:
-    """Write the home page, one page per case and the stylesheet into out.
-
-    Files from an earlier build are overwritten, not removed; CI always builds into a
-    fresh directory.
-    """
-    records = demo.list_records()
     if not records:
-        raise ValueError(f"no demo cases in {demo.DEMO_DIR}; the site would be empty")
-    env = environment()
-    (out / "cases").mkdir(parents=True, exist_ok=True)
-    shutil.copytree(WEB_DIR / "static", out / "static", dirs_exist_ok=True)
-    (out / ".nojekyll").write_text("", encoding="utf-8")  # serve files as they are
-
-    pages = {out / "index.html": env.get_template("index.html").render(records=records, root="")}
-    case_page = env.get_template("case.html")
+        raise ValueError(f"no demo cases in {demo.DEMO_DIR}; the app would be empty")
+    cases = []
     for record in records:
-        pages[out / "cases" / f"{record.case.id}.html"] = case_page.render(
-            record=record, root="../"
-        )
-    for path, html in pages.items():
-        path.write_text(html, encoding="utf-8")
-    return list(pages)
+        raw_path = raw_dir / f"{record.case.id}.txt"
+        if not raw_path.is_file():
+            raise ValueError(f"no posting text for demo case {record.case.id}: {raw_path}")
+        cases.append(case_payload(record, raw_path.read_text(encoding="utf-8")))
+    payload = {
+        "cases": cases,
+        "weights": config.SCORE_WEIGHTS,
+        "rules": redflags.RULE_DESCRIPTIONS,
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / "cases.json"
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return path
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build the static showcase.")
-    parser.add_argument("--out", type=Path, default=Path("_site"))
-    out = parser.parse_args().out
-    pages = build(out)
-    print(f"Wrote {len(pages)} pages to {out}")
+    parser = argparse.ArgumentParser(description="Export the demo cases for the web app.")
+    parser.add_argument("--out", type=Path, default=Path("web/public"))
+    path = export(parser.parse_args().out)
+    print(f"Wrote {path}")
 
 
 if __name__ == "__main__":

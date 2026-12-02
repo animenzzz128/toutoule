@@ -24,9 +24,33 @@ jobs:
 
       - run: uv run pytest
 
-      # The showcase must build on every PR, not only after merge (ADR-010).
-      - run: uv run python -m toutoule.site --out _site
-
       # Streamlit Cloud installs from requirements.txt, not uv.lock. Fail if it drifted.
       - run: uv export --no-dev --no-hashes -o requirements.txt
       - run: git diff --exit-code requirements.txt
+
+  # The web app (ADR-012): export the saved cases, run its tests, build it.
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: uv sync --locked
+
+      - run: npm ci
+
+      - run: npm run data
+
+      - run: npm test
+
+      - run: npm run build

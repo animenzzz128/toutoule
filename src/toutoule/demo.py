@@ -3,7 +3,7 @@
 import re
 from datetime import date
 from pathlib import Path
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -25,6 +25,8 @@ class DemoRecord(BaseModel, frozen=True):
     built_on: date
     extraction_model: str
     score_model: str
+    # Which translation of the sample résumés was scored; older records predate the field.
+    resume_language: Literal["en", "zh"] = "en"
 
     @model_validator(mode="after")
     def sample_only(self) -> Self:

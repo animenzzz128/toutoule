@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/animenzzz128/toutoule/actions/workflows/ci.yml/badge.svg)](https://github.com/animenzzz128/toutoule/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/animenzzz128/toutoule)](https://github.com/animenzzz128/toutoule/releases)
-[![Showcase](https://img.shields.io/badge/showcase-GitHub%20Pages-18211e)](https://animenzzz128.github.io/toutoule/)
+[![Web app](https://img.shields.io/badge/web%20app-GitHub%20Pages-18211e)](https://animenzzz128.github.io/toutoule/)
 [![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://toutoule-uz7gtw3pxwffgea8l8mgwq.streamlit.app/)
 
 **Paste a job posting and get a decision record you can check: every critical field quotes
@@ -127,7 +127,8 @@ reaches the tracker without my approval.
   ([ADR-007](docs/adr/007-post-approval-rewrites.md)).
 
 The stack is deliberately small: Python, Pydantic, SQLAlchemy on SQLite, the Anthropic
-SDK and Streamlit. There's no frontend framework, vector database or orchestration
+SDK and Streamlit, plus a small React app for the public demo
+([ADR-012](docs/adr/012-react-web-app.md)). There's no vector database or orchestration
 library ([ADR-001](docs/adr/001-stack-minimalism.md)).
 
 ## How this compares
@@ -157,10 +158,11 @@ sidebar toggle is disabled and says which profile is in use.*
 
 ## Live demo
 
-**Showcase: [animenzzz128.github.io/toutoule](https://animenzzz128.github.io/toutoule/).**
-Three saved cases with every quote, rule flag and fit score, rendered to static pages at build
-time. It loads instantly and makes no model call
-([ADR-010](docs/adr/010-static-showcase.md), [D-016](docs/06_DECISION_LOG.md)).
+**Web app: [animenzzz128.github.io/toutoule](https://animenzzz128.github.io/toutoule/).**
+Choose a posting, read the result, decide: tap any field to jump to the sentence it came from.
+English and Chinese, with a short guide on the first visit. It shows saved runs of this
+pipeline and makes no model call ([ADR-012](docs/adr/012-react-web-app.md),
+[D-017](docs/06_DECISION_LOG.md)).
 
 **Try your own posting:** run the app locally (below), or use the Streamlit deployment at
 [toutoule-uz7gtw3pxwffgea8l8mgwq.streamlit.app](https://toutoule-uz7gtw3pxwffgea8l8mgwq.streamlit.app/).
@@ -218,6 +220,16 @@ all three résumé versions, and waits for you to approve or reject it.
 The sidebar toggle switches between the real résumés in `data/private/profile` (never
 committed) and the redacted samples in `data/profile`. A job scored against one profile is
 not shown under the other: the evidence pairs quote the résumé, so the two never mix.
+
+### Web app
+
+```bash
+cd web
+npm ci
+npm run data    # export the saved cases from data/demo (needs uv)
+npm run dev     # http://localhost:5173/toutoule/
+npm test        # Vitest
+```
 
 ## Test
 

@@ -198,13 +198,13 @@ class ResumeNotFound(Exception):
     """No resume file for this version. The message names the path that was tried."""
 
 
-def load_resume(version: str, sample: bool = False) -> str:
+def load_resume(version: str, sample: bool = False, language: config.ResumeLanguage = "en") -> str:
     """Read one resume version, the real one by default or the redacted sample.
 
     Real resumes live in data/private/ and are never committed; the sample_* files in
     data/profile/ are what the demo and every test use (tech spec §11, D-010 §9).
     """
-    path = config.profile_path(version, sample)
+    path = config.profile_path(version, sample, language)
     if not path.exists():
         raise ResumeNotFound(f"no resume at {path}")
     return path.read_text(encoding="utf-8")
@@ -229,6 +229,7 @@ def score_job(
     client: extract.ModelClient,
     sample: bool = False,
     model: str | None = None,
+    language: config.ResumeLanguage = "en",
 ) -> list[VersionScore]:
     """Score one posting against all three resume versions. Three model calls.
 
@@ -240,7 +241,7 @@ def score_job(
     scored = [
         score_version(
             raw_text,
-            load_resume(version, sample),
+            load_resume(version, sample, language),
             version,
             client,
             model=model,

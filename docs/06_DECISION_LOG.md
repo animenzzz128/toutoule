@@ -422,6 +422,34 @@ so the site shows the M1 numbers with their caveats until B1 lands.
 
 ---
 
+## D-017 · 2026-12-02 · Replace the static showcase with an interactive React app
+
+**Context.** The static showcase (D-016, ADR-010) went live on 2026-12-02. The owner reviewed
+it the same day and rejected it: it reads as a document, not a product, with too much text,
+no clear line between what a visitor puts in and what the system gives back, and nothing to
+try. Two design prototypes followed; the owner approved the second (a three-step layout:
+choose a posting, read the result, decide; bilingual; a guided first visit) and asked for it
+in React.
+
+**Options.** (a) Keep the static pages and restyle them. (b) Hand-written JavaScript on the
+static pages. (c) A React app built with Vite and deployed to the same GitHub Pages address.
+
+**Decision.** (c), recorded in ADR-012, which amends ADR-001.
+1. The engine still owns the evidence: `toutoule.site` exports the saved cases as JSON, with
+   each verified quote's position in the posting computed by the same normalization the
+   verification uses. The app only displays it.
+2. Open-source pieces where they save real work: `motion` for animation, `driver.js` for the
+   first-visit guide, `lucide-react` for icons, self-hosted fonts.
+3. The public app still makes no model call. Pasting a new posting replays a saved run for a
+   sample and says plainly that live analysis is not connected (Phase G).
+4. ADR-010's no-JavaScript rule is retired; its build-time export and its tests stay.
+
+**Consequences.** The repository gains a Node toolchain under `web/` (package.json, lockfile,
+Vitest), and CI runs it. The owner already uses React and Vite on his personal site, so the
+learning cost is lower than ADR-001 assumed. Jinja2 is no longer needed. Phase B still follows.
+
+---
+
 ## Template for new entries
 
 ```markdown

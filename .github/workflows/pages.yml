@@ -1,6 +1,6 @@
-# Build the static showcase (ADR-010) and publish it to GitHub Pages on every push to main.
-# Needs no secrets: the site is rendered from the saved cases in data/demo and makes no
-# model call. One-time setup: Settings > Pages > Source: "GitHub Actions".
+# Build the web app (ADR-012) and publish it to GitHub Pages on every push to main.
+# Needs no secrets: the app shows the saved cases in data/demo and makes no model call.
+# One-time setup (done 2026-12-02): Settings > Pages > Source: "GitHub Actions".
 name: Pages
 
 on:
@@ -26,13 +26,26 @@ jobs:
 
       - uses: astral-sh/setup-uv@v7
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
       - run: uv sync --locked
 
-      - run: uv run python -m toutoule.site --out _site
+      - run: npm ci
+        working-directory: web
+
+      - run: npm run data
+        working-directory: web
+
+      - run: npm run build
+        working-directory: web
 
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: _site
+          path: web/dist
 
   deploy:
     needs: build

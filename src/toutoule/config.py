@@ -99,8 +99,16 @@ PROFILE_DIR = _REPO_ROOT / "data" / "private" / "profile"
 SAMPLE_PROFILE_DIR = _REPO_ROOT / "data" / "profile"
 
 
-def profile_path(version: str, sample: bool = False) -> Path:
-    """Path to one resume version, real by default or the redacted sample when sample=True."""
+ResumeLanguage = Literal["en", "zh"]
+
+
+def profile_path(version: str, sample: bool = False, language: ResumeLanguage = "en") -> Path:
+    """Path to one resume version, real by default or the redacted sample when sample=True.
+
+    language="zh" picks the Chinese translation of the same version (zh_ prefix), used by
+    the Chinese demo case (D-017).
+    """
     directory = SAMPLE_PROFILE_DIR if sample else PROFILE_DIR
-    name = f"sample_{version}.md" if sample else f"{version}.md"
+    lang = "zh_" if language == "zh" else ""
+    name = f"sample_{lang}{version}.md" if sample else f"{lang}{version}.md"
     return directory / name
