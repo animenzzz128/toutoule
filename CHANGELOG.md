@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **OpenRouter as a second way to pay for the same models (D-018):** with
+  `OPENROUTER_API_KEY` set, every model call goes through OpenRouter's Anthropic-format
+  endpoint to the same Claude models, served by Anthropic itself, with structured output
+  unchanged. Records keep Claude's own model ids, so caches, eval runs and demo records stay
+  comparable. One client builder (`toutoule.llm.build_client`) now serves the CLI, the app and
+  the demo builder. A model router (OpenRouter's Jev Router) was considered and rejected
+  because it would make eval runs impossible to attribute.
+
 ### Changed
 - **Interactive web app replaces the static showcase (D-017, ADR-012):** a React + Vite app in
   `web/`, deployed to the same GitHub Pages address. Three steps (choose a posting, read the

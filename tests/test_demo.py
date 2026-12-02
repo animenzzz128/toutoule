@@ -47,7 +47,7 @@ def test_committed_examples_need_no_client_or_database(monkeypatch: pytest.Monke
     def forbidden(*args: object, **kwargs: object) -> None:
         pytest.fail("demo loading must not construct a client or open a database")
 
-    monkeypatch.setattr(triage, "Anthropic", forbidden)
+    monkeypatch.setattr(triage, "build_client", forbidden)
     monkeypatch.setattr(db, "get_engine", forbidden)
     monkeypatch.setattr(triage, "Session", forbidden)
     cases = demo.list_cases()

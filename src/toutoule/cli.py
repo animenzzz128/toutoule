@@ -7,7 +7,6 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from anthropic import Anthropic
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -94,7 +93,7 @@ def extract_file(path: str) -> int:
         )
         session.add(job)
         session.commit()
-        client = Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
+        client = triage.build_client(settings)
         try:
             result = extract.extract_job(session, job, client, model)
         except extract.ExtractionFailed as error:
@@ -177,7 +176,7 @@ def eval_command(
         except FileNotFoundError:
             print(f"No run folder for {run_id!r}: nothing to resume", file=sys.stderr)
             return 1
-        client = Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
+        client = triage.build_client(settings)
         evalrun.run_eval(run_id, cases, systems, client, settings.extraction_model, prompt=prompt)
 
     engine = get_engine(settings.database_url)
@@ -262,7 +261,7 @@ def score_job_command(job_id: int, sample: bool) -> int:
         if job is None:
             print(f"No job with id {job_id}.", file=sys.stderr)
             return 1
-        client = Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
+        client = triage.build_client(settings)
         try:
             scored = score.score_job(
                 job.raw_text, client, sample=sample, model=settings.score_model
@@ -369,7 +368,7 @@ def calibrate_command(
             print(error, file=sys.stderr)
             return 1
         run_id = calibrate.new_run_id()
-        client = Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
+        client = triage.build_client(settings)
         print(f"Scoring {len(cases)} postings against 3 resume versions: {len(cases) * 3} calls.")
         meta = calibrate.run_calibration(run_id, cases, client, settings.score_model, sample)
     else:

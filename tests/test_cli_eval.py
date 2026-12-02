@@ -46,7 +46,7 @@ def eval_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def use_fake_client(monkeypatch: pytest.MonkeyPatch, *answers: str) -> FakeClient:
     fake = FakeClient(*answers)
-    monkeypatch.setattr("toutoule.cli.Anthropic", lambda **_: fake)
+    monkeypatch.setattr("toutoule.triage.build_client", lambda _settings: fake)
     return fake
 
 
@@ -90,10 +90,10 @@ def test_eval_rescore_makes_no_client_call(eval_dir: Path, monkeypatch: pytest.M
     use_fake_client(monkeypatch, VALID_ANSWER)
     assert main(["eval", "--system", "pipeline", "--cases", "cnp-01"]) == 0
 
-    def _unexpected_client(**_: object) -> FakeClient:
+    def _unexpected_client(_settings: object) -> FakeClient:
         raise AssertionError("rescore must not construct a client")
 
-    monkeypatch.setattr("toutoule.cli.Anthropic", _unexpected_client)
+    monkeypatch.setattr("toutoule.triage.build_client", _unexpected_client)
 
     assert main(["eval", "--system", "pipeline", "--rescore", "run1"]) == 0
 

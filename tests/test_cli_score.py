@@ -85,7 +85,9 @@ def stored_scores(tmp_path: Path) -> list[models.Score]:
 def test_score_writes_one_row_per_resume_version(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stored_job: int
 ) -> None:
-    monkeypatch.setattr("toutoule.cli.Anthropic", lambda **_: FakeClient(*[answer()] * 3))
+    monkeypatch.setattr(
+        "toutoule.triage.build_client", lambda _settings: FakeClient(*[answer()] * 3)
+    )
 
     exit_code = main(["score", str(stored_job), "--sample"])
 
@@ -101,7 +103,9 @@ def test_the_payload_records_weights_tokens_and_model_settings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stored_job: int
 ) -> None:
     """A stored score has to say how it was produced without anyone having to remember."""
-    monkeypatch.setattr("toutoule.cli.Anthropic", lambda **_: FakeClient(*[answer()] * 3))
+    monkeypatch.setattr(
+        "toutoule.triage.build_client", lambda _settings: FakeClient(*[answer()] * 3)
+    )
 
     main(["score", str(stored_job), "--sample"])
 
@@ -118,7 +122,9 @@ def test_the_payload_records_weights_tokens_and_model_settings(
 def test_score_marks_the_job_scored(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stored_job: int
 ) -> None:
-    monkeypatch.setattr("toutoule.cli.Anthropic", lambda **_: FakeClient(*[answer()] * 3))
+    monkeypatch.setattr(
+        "toutoule.triage.build_client", lambda _settings: FakeClient(*[answer()] * 3)
+    )
 
     main(["score", str(stored_job), "--sample"])
 
@@ -131,7 +137,7 @@ def test_score_marks_the_job_scored(
 def test_an_unknown_job_id_is_an_error_not_a_traceback(
     monkeypatch: pytest.MonkeyPatch, stored_job: int, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr("toutoule.cli.Anthropic", lambda **_: FakeClient())
+    monkeypatch.setattr("toutoule.triage.build_client", lambda _settings: FakeClient())
 
     exit_code = main(["score", "999", "--sample"])
 
@@ -144,7 +150,9 @@ def test_only_verified_evidence_is_printed(
     monkeypatch: pytest.MonkeyPatch, stored_job: int, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The third pair's resume quote is invented, so it must not be shown as evidence."""
-    monkeypatch.setattr("toutoule.cli.Anthropic", lambda **_: FakeClient(*[answer()] * 3))
+    monkeypatch.setattr(
+        "toutoule.triage.build_client", lambda _settings: FakeClient(*[answer()] * 3)
+    )
 
     main(["score", str(stored_job), "--sample"])
 
@@ -193,7 +201,9 @@ def test_the_payload_records_which_profile_was_read(
     The "real" side of this is covered in test_triage.py, which scores against a
     temporary profile folder rather than the owner's own files.
     """
-    monkeypatch.setattr("toutoule.cli.Anthropic", lambda **_: FakeClient(*[answer()] * 3))
+    monkeypatch.setattr(
+        "toutoule.triage.build_client", lambda _settings: FakeClient(*[answer()] * 3)
+    )
 
     main(["score", str(stored_job), "--sample"])
 

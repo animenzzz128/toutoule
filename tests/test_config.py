@@ -55,16 +55,31 @@ def test_missing_api_key_gives_clear_error(monkeypatch: pytest.MonkeyPatch) -> N
 
     message = str(caught.value)
     assert message == (
-        "Config error: ANTHROPIC_API_KEY is missing. Set it in .env (see .env.example)."
+        "Config error: ANTHROPIC_API_KEY or OPENROUTER_API_KEY is missing. "
+        "Set one in .env (see .env.example)."
     )
 
 
 @pytest.mark.usefixtures("valid_env")
-def test_empty_api_key_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_an_empty_key_counts_as_missing(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "  ")
 
-    with pytest.raises(ConfigError, match="ANTHROPIC_API_KEY is invalid"):
+    with pytest.raises(ConfigError, match="OPENROUTER_API_KEY is missing"):
         get_settings(env_file=None)
+
+
+@pytest.mark.usefixtures("valid_env")
+def test_an_openrouter_key_alone_is_enough_and_stays_hidden(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-fake-test-key")
+
+    settings = get_settings(env_file=None)
+
+    assert settings.anthropic_api_key is None
+    assert "sk-or-fake-test-key" not in repr(settings)
 
 
 @pytest.mark.usefixtures("valid_env")
