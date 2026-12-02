@@ -1,0 +1,54 @@
+import { Check, CircleCheck, CircleX } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useState } from 'react';
+import type { Strings } from '../i18n';
+import type { Case, Decision as D } from '../types';
+
+/**
+ * Approve or reject. The same two rules the Streamlit page enforces: a rejection needs a
+ * reason, and a HARD flag must be confirmed before approving. Nothing leaves the browser.
+ */
+export function Decision(props: { c: Case; t: Strings; decision?: D; onDecide: (d: D) => void; onUndo: () => void }) {
+  const { c, t, decision, onDecide, onUndo } = props;
+  const hard = c.view.flags.some((f) => f.severity === 'HARD');
+  const [reason, setReason] = useState('');
+  const [hardOk, setHardOk] = useState(false);
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {decision ? (
+        <motion.div key="done" className="status-wrap" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
+          <div className={'status ' + decision.action} role="status">
+            {decision.action === 'approved' ? <CircleCheck size={18} /> : <CircleX size={18} />}
+            <span>
+              {decision.action === 'approved' ? t.approved : t.rejected}
+              {decision.reason ? ` · ${t.reasons[decision.reason]}` : ''}
+            </span>
+            <button onClick={onUndo}>{t.undo}</button>
+          </div>
+          <p className="fine">{t.stored}</p>
+        </motion.div>
+      ) : (
+        <motion.div key="form" className="decide" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          {hard && (
+            <label className="check" htmlFor="hard-ok">
+              <input id="hard-ok" type="checkbox" checked={hardOk} onChange={(e) => setHardOk(e.target.checked)} />
+              {t.hard}
+            </label>
+          )}
+          <motion.button className="btn yes" disabled={hard && !hardOk} onClick={() => onDecide({ action: 'approved' })} whileTap={{ scale: 0.97 }}>
+            <Check size={17} />{t.approve}
+          </motion.button>
+          <select id="reason" aria-label={t.reason} value={reason} onChange={(e) => setReason(e.target.value)}>
+            <option value="">{t.reason}</option>
+            {Object.entries(t.reasons).map(([k, label]) => (
+              <option key={k} value={k}>{label}</option>
+            ))}
+          </select>
+          <motion.button className="btn no" disabled={!reason} onClick={() => onDecide({ action: 'rejected', reason })} whileTap={{ scale: 0.97 }}>
+            {t.reject}
+          </motion.button>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
