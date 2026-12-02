@@ -42,8 +42,13 @@ def _read(path: Path) -> DemoRecord:
     return record
 
 
+def list_records() -> list[DemoRecord]:
+    """Every saved example with its build date and models, in file-name order."""
+    return [_read(path) for path in sorted(DEMO_DIR.glob("*.json"))]
+
+
 def list_cases() -> list[DemoCase]:
-    return [_read(path).case for path in sorted(DEMO_DIR.glob("*.json"))]
+    return [record.case for record in list_records()]
 
 
 def load(case_id: str) -> triage.TriageView:
