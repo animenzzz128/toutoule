@@ -21,14 +21,20 @@ def test_build_round_trip_and_sample_only(
     monkeypatch.setattr(demo, "DEMO_DIR", tmp_path)
     original = config.profile_path
 
-    def sample_path(version: str, sample: bool = False) -> Path:
+    languages: list[str] = []
+
+    def sample_path(version: str, sample: bool = False, language: str = "en") -> Path:
         assert sample, "private profile must never be read"
-        return original(version, sample=True)
+        languages.append(language)
+        return original(version, sample=True, language=language)  # type: ignore[arg-type]
 
     monkeypatch.setattr(config, "profile_path", sample_path)
-    client = FakeClient(*([extraction_answer(), *([score_answer()] * 3)] * 3))
+    n = len(module.CASE_IDS)
+    client = FakeClient(*([extraction_answer(), *([score_answer()] * 3)] * n))
     views = module.build_demo(client, get_settings(env_file=None), tmp_path)
-    assert len(client.requests) == 12
+    assert len(client.requests) == 4 * n
+    # The Chinese posting is scored against the Chinese translation of all three versions.
+    assert languages.count("zh") == 3 * list(module.CASES.values()).count("zh") > 0
     assert [demo.load(case_id) for case_id in module.CASE_IDS] == views
     assert [case.id for case in demo.list_cases()] == sorted(module.CASE_IDS)
     client = FakeClient("invalid", "invalid")
@@ -45,7 +51,7 @@ def test_committed_examples_need_no_client_or_database(monkeypatch: pytest.Monke
     monkeypatch.setattr(db, "get_engine", forbidden)
     monkeypatch.setattr(triage, "Session", forbidden)
     cases = demo.list_cases()
-    assert len(cases) == 3
+    assert len(cases) >= 3
     assert all(demo.load(case.id).profile == "sample" for case in cases)
 
 

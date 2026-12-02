@@ -101,8 +101,13 @@ def run_triage(
     market: redflags.Market = None,
     today: date | None = None,
     settings: Settings | None = None,
+    resume_language: config.ResumeLanguage = "en",
 ) -> int:
     """Extract, flag and score one pasted posting. Returns its jobs.id.
+
+    resume_language="zh" scores against the Chinese translation of each resume version. Only
+    the demo builder uses it, on a fresh database: the score cache below is keyed by profile,
+    not by language.
 
     market is an explicit input, never guessed from the location field (tech spec §4);
     None means unknown and never fires R1.
@@ -157,7 +162,11 @@ def run_triage(
         )
     else:
         scored = score.score_job(
-            job.raw_text, client, sample=profile == "sample", model=settings.score_model
+            job.raw_text,
+            client,
+            sample=profile == "sample",
+            model=settings.score_model,
+            language=resume_language,
         )
         score.save_scores(session, job, scored, profile)
 
