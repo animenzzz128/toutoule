@@ -1,61 +1,53 @@
-import { Target } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import type { Strings } from '../i18n';
 import type { Case } from '../types';
 
-/** Fit for each résumé version as pill bars; tap one to see its dimensions and reasons. */
+/**
+ * Fit for each résumé version as one row each; pick a row to see its three dimensions and the
+ * reasons. Secondary on purpose: the score is not calibrated (D-010).
+ */
 export function FitPanel({ c, t, weights }: { c: Case; t: Strings; weights: Record<string, number> }) {
   const v = c.view;
   const [picked, setPicked] = useState<string | null>(null);
   const sel = v.scores.find((s) => s.resume_version === (picked ?? v.recommended_version)) ?? v.scores[0];
   return (
-    <div className="side-card">
-      <div className="card-head">
-        <span className="ic"><Target size={15} /></span>
-        <div><h3>{t.fitTitle}</h3><p>{t.fitPanelHint}</p></div>
-      </div>
-      <div className="bars">
-        {v.scores.map((s, i) => {
+    <section className="panel fit" aria-labelledby="h-fit">
+      <h2 id="h-fit" className="panel-title">{t.fitTitle}</h2>
+      <p className="note-line">{t.fitPanelHint}</p>
+      <ul className="versions">
+        {v.scores.map((s) => {
           const best = s.resume_version === v.recommended_version;
           const name = t.versions[s.resume_version] ?? s.resume_version;
           return (
-            <button
-              key={s.resume_version}
-              className={'bar' + (best ? ' best' : '')}
-              aria-pressed={s.resume_version === sel.resume_version}
-              aria-label={`${name} ${s.score}`}
-              onClick={() => setPicked(s.resume_version)}
-            >
-              <span className="val tnum">{s.score}</span>
-              <span className="track">
-                <motion.span
-                  className="fill"
-                  initial={{ scaleY: 0 }}
-                  animate={{ scaleY: s.score / 100 }}
-                  transition={{ type: 'spring', stiffness: 120, damping: 18, delay: 0.2 + i * 0.12 }}
-                />
-              </span>
-              <span className="bar-name">{name}{best && <em>{t.best}</em>}</span>
-            </button>
+            <li key={s.resume_version}>
+              <button
+                className="version"
+                aria-pressed={s.resume_version === sel.resume_version}
+                aria-label={`${name} ${s.score}${best ? `, ${t.best}` : ''}`}
+                onClick={() => setPicked(s.resume_version)}
+              >
+                <span className="version-name">
+                  {name}
+                  {best && <span className="best">{t.best}</span>}
+                </span>
+                <span className="track" aria-hidden="true">
+                  <span className="fill" style={{ transform: `scaleX(${s.score / 100})` }} />
+                </span>
+                <span className="tnum score">{s.score}</span>
+              </button>
+            </li>
           );
         })}
-      </div>
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={sel.resume_version}
-          className="dims"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.2 }}
-        >
+      </ul>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={sel.resume_version} className="dims" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           {Object.entries(weights).map(([k, w]) => (
             <div className="dim" key={k}>
               <span>{t.dims[k] ?? k} <small>{w}%</small></span>
               <span className="tnum">{sel.dimensions[k].score}/10</span>
-              <span className="meter">
-                <motion.i initial={{ scaleX: 0 }} animate={{ scaleX: sel.dimensions[k].score / 10 }} transition={{ duration: 0.6 }} />
+              <span className="meter" aria-hidden="true">
+                <i style={{ transform: `scaleX(${sel.dimensions[k].score / 10})` }} />
               </span>
             </div>
           ))}
@@ -67,6 +59,6 @@ export function FitPanel({ c, t, weights }: { c: Case; t: Strings; weights: Reco
           </details>
         </motion.div>
       </AnimatePresence>
-    </div>
+    </section>
   );
 }

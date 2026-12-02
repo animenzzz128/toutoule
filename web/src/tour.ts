@@ -16,7 +16,7 @@ export function startTour(t: Strings, onDone: () => void): void {
     doneBtnText: t.done,
     popoverClass: 'ttl-pop',
     stagePadding: 8,
-    stageRadius: 22,
+    stageRadius: 10,
     smoothScroll: true,
     onDestroyed: onDone,
     steps: TARGETS.map((element, i) => ({

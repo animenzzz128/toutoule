@@ -55,7 +55,7 @@ export function StepBar({ t }: { t: Strings }) {
           aria-current={current === i ? 'step' : undefined}
           onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })}
         >
-          {current === i && <motion.span layoutId="stepbar-bg" className="stepbar-bg" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+          {current === i && <motion.span layoutId="stepbar-bg" className="stepbar-bg" />}
           <span className={`num ${s.tone}`}>{i + 1}</span>
           <span className="stepbar-label">{labels[i]}</span>
         </button>

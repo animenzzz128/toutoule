@@ -1,22 +1,19 @@
-import { ArrowUpRight, CircleHelp, House, Moon, Plus, Quote, Check } from 'lucide-react';
+import { ArrowUpRight, CircleHelp, Moon, Plus } from 'lucide-react';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Decision } from './components/Decision';
 import { Evidence } from './components/Evidence';
 import { FitPanel } from './components/FitPanel';
 import { NewPosting } from './components/NewPosting';
-import { ResultCards } from './components/ResultCards';
+import { Verdict } from './components/Verdict';
 import { StepBar } from './components/StepBar';
 import { STRINGS, type Lang } from './i18n';
 import { startTour } from './tour';
 import type { Data, Decision as D } from './types';
-import { Logo, StepHeader, store } from './ui';
+import { Logo, store } from './ui';
 
-// One orchestrated entrance: the headline, then each step, a beat apart.
-const enter = {
-  hidden: { opacity: 0, y: 18 },
-  shown: (i: number) => ({ opacity: 1, y: 0, transition: { delay: 0.08 * i, duration: 0.5, ease: [0.2, 0.8, 0.2, 1] as const } }),
-};
+// Motion reports a change of state and nothing else: short, no springs, no entrance.
+export const quick = { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] as const };
 
 export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean }) {
   const [lang, setLang] = useState<Lang>(() => store.get('ttl-lang', navigator.language?.startsWith('zh') ? 'zh' : 'en'));
@@ -70,85 +67,68 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
   };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="page">
-        <div className="frame">
-          <nav className="rail" aria-label="App">
-            <Logo />
-            <button className="rail-btn" aria-label={t.s1} title={t.s1} onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}><House size={19} /></button>
-            <button className="rail-btn" aria-label={t.newPosting} title={t.newPosting} onClick={() => setDialog(true)}><Plus size={19} /></button>
-            <span className="grow" />
-            <button className="rail-btn" aria-label={t.guide} title={t.guide} onClick={() => startTour(t, () => store.set('ttl-toured', true))}><CircleHelp size={19} /></button>
-            <button className="rail-btn" aria-label={t.theme} title={t.theme} onClick={toggleTheme}><Moon size={19} /></button>
-            <button className="rail-btn lang" aria-label="Language / 语言" onClick={() => setLang(lang === 'en' ? 'zh' : 'en')}>{t.langLabel}</button>
+    <MotionConfig reducedMotion="user" transition={quick}>
+      <header className="topbar">
+        <div className="wrap topbar-in">
+          <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); scrollTo({ top: 0 }); }}>
+            <Logo size={28} />
+            <span>{t.brand}</span>
+          </a>
+          <nav className="tools" aria-label="App">
+            <button className="btn ghost" onClick={() => setDialog(true)}><Plus size={16} aria-hidden="true" />{t.newPosting}</button>
+            <button className="icon-btn" aria-label={t.guide} title={t.guide} onClick={() => startTour(t, () => store.set('ttl-toured', true))}><CircleHelp size={18} aria-hidden="true" /></button>
+            <button className="icon-btn" aria-label={t.theme} title={t.theme} onClick={toggleTheme}><Moon size={18} aria-hidden="true" /></button>
+            <button className="icon-btn lang" aria-label="Language / 语言" onClick={() => setLang(lang === 'en' ? 'zh' : 'en')}>{t.langLabel}</button>
           </nav>
-
-          <main className="main">
-            <motion.div className="top" variants={enter} custom={0} initial="hidden" animate="shown">
-              <h1 className="headline">
-                {t.h1a}{' '}
-                <motion.span className="h-tag" initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.4, type: 'spring', stiffness: 260, damping: 14 }}>
-                  <Quote size={18} />
-                </motion.span>
-                <br />
-                {t.h1b}{' '}
-                <motion.span className="h-tag light" initial={{ scale: 0, rotate: 20 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.55, type: 'spring', stiffness: 260, damping: 14 }}>
-                  <Check size={18} />
-                </motion.span>
-              </h1>
-              <motion.button className="cta" onClick={() => setDialog(true)} whileHover={{ y: -2 }} whileTap={{ y: 1 }}>
-                <Plus size={16} />{t.newPosting}
-              </motion.button>
-            </motion.div>
-
-            <div className="grid">
-              <div className="col">
-                <motion.section id="step-input" variants={enter} custom={1} initial="hidden" animate="shown">
-                  <StepHeader n={1} title={t.s1} tone="input" />
-                  <div className="input">
-                    <LayoutGroup id="cases">
-                      <div className="tabs" role="group" aria-label={t.s1}>
-                        {data.cases.map((x) => (
-                          <button key={x.id} className="tab" aria-pressed={x.id === id} onClick={() => pick(x.id)}>
-                            {x.id === id && <motion.span layoutId="tab-bg" className="tab-bg" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
-                            <span>{x.view.company}</span>
-                          </button>
-                        ))}
-                        <button className="tab add" onClick={() => setDialog(true)}><Plus size={14} />{t.own}</button>
-                      </div>
-                    </LayoutGroup>
-                    <div className="posting">
-                      <b title={v.title}>{v.title}</b>
-                      <span className="pill">{c.resume_language === 'zh' ? t.savedRunZh : t.savedRun}</span>
-                      {/^https?:\/\//.test(v.url) && (
-                        <a href={v.url} target="_blank" rel="noopener noreferrer" aria-label={t.open} title={t.open}><ArrowUpRight size={16} /></a>
-                      )}
-                    </div>
-                  </div>
-                </motion.section>
-
-                <motion.section id="step-result" variants={enter} custom={2} initial="hidden" animate="shown">
-                  <StepHeader n={2} title={t.s2} tone="output" />
-                  <AnimatePresence mode="wait">
-                    <motion.div key={c.id} className="output" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}>
-                      <div id="step-output"><ResultCards c={c} t={t} onFlag={setActive} /></div>
-                      <div id="step-evidence"><Evidence c={c} t={t} active={active} setActive={setActive} /></div>
-                    </motion.div>
-                  </AnimatePresence>
-                </motion.section>
-              </div>
-
-              <motion.div className="col side" variants={enter} custom={3} initial="hidden" animate="shown">
-                <section className="side-card" id="step-decide">
-                  <StepHeader n={3} title={t.s3} tone="you" />
-                  <Decision key={c.id} c={c} t={t} decision={decisions[c.id]} onDecide={decide} onUndo={undo} />
-                </section>
-                <FitPanel key={c.id} c={c} t={t} weights={data.weights} />
-              </motion.div>
-            </div>
-          </main>
         </div>
-      </div>
+      </header>
+
+      <main className="wrap main" id="top">
+        <h1 className="headline">{t.h1}</h1>
+
+        <section id="step-input" className="picker" aria-labelledby="h-input">
+          <h2 id="h-input" className="sr-only">{t.s1}</h2>
+          <LayoutGroup id="cases">
+            <div className="tabs" role="group" aria-label={t.s1}>
+              {data.cases.map((x) => (
+                <button key={x.id} className="tab" aria-pressed={x.id === id} onClick={() => pick(x.id)}>
+                  {x.view.company}
+                  {x.id === id && <motion.span layoutId="tab-line" className="tab-line" />}
+                </button>
+              ))}
+              <button className="tab add" onClick={() => setDialog(true)}><Plus size={14} aria-hidden="true" />{t.own}</button>
+            </div>
+          </LayoutGroup>
+          <div className="posting">
+            <b title={v.title}>{v.title}</b>
+            <span className="meta">{c.resume_language === 'zh' ? t.savedRunZh : t.savedRun}</span>
+            {/^https?:\/\//.test(v.url) && (
+              <a href={v.url} target="_blank" rel="noopener noreferrer" aria-label={t.open} title={t.open}><ArrowUpRight size={16} aria-hidden="true" /></a>
+            )}
+          </div>
+        </section>
+
+        <div className="layout">
+          <section id="step-result" className="result" aria-labelledby="h-result">
+            <h2 id="h-result" className="sr-only">{t.s2}</h2>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={c.id} className="result-in" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <div id="step-output"><Verdict c={c} t={t} active={active} onFlag={setActive} /></div>
+                <div id="step-evidence"><Evidence c={c} t={t} active={active} setActive={setActive} /></div>
+              </motion.div>
+            </AnimatePresence>
+          </section>
+
+          <aside className="side">
+            <section className="panel" id="step-decide" aria-labelledby="h-decide">
+              <h2 id="h-decide" className="panel-title">{t.s3}</h2>
+              <Decision key={c.id} c={c} t={t} decision={decisions[c.id]} onDecide={decide} onUndo={undo} />
+            </section>
+            <FitPanel key={c.id} c={c} t={t} weights={data.weights} />
+          </aside>
+        </div>
+      </main>
+
       <StepBar t={t} />
       <NewPosting
         open={dialog}
@@ -163,7 +143,7 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
       />
       <AnimatePresence>
         {toast && (
-          <motion.div className="toast" role="status" initial={{ opacity: 0, y: 20, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }} exit={{ opacity: 0, y: 20, x: '-50%' }}>
+          <motion.div className="toast" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             {toast}
           </motion.div>
         )}
