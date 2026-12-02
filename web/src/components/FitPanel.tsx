@@ -31,8 +31,8 @@ export function FitPanel({ c, t, weights }: { c: Case; t: Strings; weights: Reco
               <span className="track">
                 <motion.span
                   className="fill"
-                  initial={{ height: 0 }}
-                  animate={{ height: `${s.score}%` }}
+                  initial={{ scaleY: 0 }}
+                  animate={{ scaleY: s.score / 100 }}
                   transition={{ type: 'spring', stiffness: 120, damping: 18, delay: 0.2 + i * 0.12 }}
                 />
               </span>
@@ -55,7 +55,7 @@ export function FitPanel({ c, t, weights }: { c: Case; t: Strings; weights: Reco
               <span>{t.dims[k] ?? k} <small>{w}%</small></span>
               <span className="tnum">{sel.dimensions[k].score}/10</span>
               <span className="meter">
-                <motion.i initial={{ width: 0 }} animate={{ width: `${sel.dimensions[k].score * 10}%` }} transition={{ duration: 0.6 }} />
+                <motion.i initial={{ scaleX: 0 }} animate={{ scaleX: sel.dimensions[k].score / 10 }} transition={{ duration: 0.6 }} />
               </span>
             </div>
           ))}

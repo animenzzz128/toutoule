@@ -163,6 +163,14 @@ email links.
 > **2026-12-02 ([D-017](06_DECISION_LOG.md)).** The static showcase was replaced the same day
 > by an interactive React app (ADR-012). F1's tests now check the exported quote positions.
 
+> **2026-12-02 ([D-019](06_DECISION_LOG.md)).** Two tasks added after an audit of the app's
+> look, capped at 12 h together; Phase B keeps its place.
+
+| Task | Files | Done when |
+|---|---|---|
+| F5 Fix accessibility and honesty defects in the web app ([#87](https://github.com/animenzzz128/toutoule/issues/87)) | `web/src/**` | Focus ring visible on dark surfaces; muted text at 4.5:1 or more, control edges at 3:1 or more; no height or width animation; no colour literal outside the tokens; the sample replay animates nothing it is not doing; tests pass |
+| F6 Evidence-first layout, template look removed ([#88](https://github.com/animenzzz128/toutoule/issues/88)) | `web/src/**`, `web/index.html` | The highlighted posting is on the first screen at 1280 x 800 beside the extracted fields; top bar instead of the icon rail; before and after screenshots in the PR; tests pass |
+
 #### Phase G — Live "try your own posting" · optional, after Phase C
 
 | Task | Done when |

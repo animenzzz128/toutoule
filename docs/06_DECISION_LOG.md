@@ -487,6 +487,38 @@ extraction model, Claude Haiku 4.5.
 
 ---
 
+## D-019 · 2026-12-02 · Rework the web app to lead with the evidence and drop the template look
+
+**Context.** The owner judged the React app (D-017) to read as AI-generated and asked for a
+plan using the Hallmark design skill ([Nutlope/hallmark](https://github.com/Nutlope/hallmark)
+v2.0.0, its `audit` checks, applied by hand). The audit found: the look is a common dashboard
+kit (tinted ground, floating rounded frame, black icon rail, one lime accent, pills on
+everything, three equal stat cards with icons in round coins); every block was labelled
+several times (number, title, grey hint, an Input/Output tag); motion decorated rather than
+reported state; the first screen led with stat cards instead of the quoted evidence. It also
+found seven accessibility defects (an invisible focus ring on dark surfaces, grey text under
+4.5:1, control edges under 3:1, animated height and width, a focus ring drawn as a border,
+colour literals outside the tokens, no horizontal-overflow guard) and a sample replay that
+animated "Check every quote in the text" while nothing ran.
+
+**Options.** (a) Fix the defects and the copy only. (b) Also restyle colour, type, radius and
+motion, keeping the layout. (c) Also recompose the screen around the posting and its
+highlights.
+
+**Decision.** (c), chosen by the owner on 2026-12-02, in two PRs (roadmap tasks F5 and F6).
+1. F5 fixes the defects and the copy: the headline says what the page shows, the replay loads
+   at once and says so, and the extra labels go.
+2. F6 replaces the kit with a plain top bar and one page surface, keeps lime (the logo's
+   colour) only for highlights, the selected field and the primary action, limits motion to
+   state changes, and puts the extracted fields beside the highlighted posting on the first
+   screen.
+3. No new dependencies; `motion`, `driver.js` and `lucide-react` stay. ADR-012 stands.
+
+**Consequences.** About 12 hours. The fit score becomes visually secondary, which matches
+D-010 (it is not calibrated). The guided tour's copy is rewritten for the new layout.
+
+---
+
 ## Template for new entries
 
 ```markdown

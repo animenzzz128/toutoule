@@ -84,7 +84,7 @@ export function Evidence(props: { c: Case; t: Strings; active: string | null; se
             >
               <small>{t.fields[f.name] ?? f.name}</small>
               <b>{f.value}</b>
-              {f.span && <span className="found" title={t.verified}><Check size={12} />{t.verified}</span>}
+              {f.span && <span className="found" role="img" aria-label={t.verified} title={t.verified}><Check size={13} /></span>}
             </motion.button>
           ) : (
             <motion.div layout key={f.name} className="field static" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { delay: i * 0.04 } }}>

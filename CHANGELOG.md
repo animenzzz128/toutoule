@@ -20,6 +20,13 @@ follow [Semantic Versioning](https://semver.org/).
   the posting, one SCARCE flag (R4, application cap).
 
 ### Changed
+- **Web app accessibility and copy (D-019, F5):** the keyboard focus ring now shows on the
+  dark sidebar, flag card and phone step bar; grey text reaches 4.5:1 and control edges 3:1;
+  bars and meters animate with transforms, not height and width; every colour comes from a
+  token. The headline says what the page shows ("Every answer, quoted from the posting"). A
+  pasted sample now loads its saved run at once instead of ticking off checks that were not
+  running. The Input/Output tags, per-step hint lines, middle-dot labels and the decision toast
+  are gone.
 - **Interactive web app replaces the static showcase (D-017, ADR-012):** a React + Vite app in
   `web/`, deployed to the same GitHub Pages address. Three steps (choose a posting, read the
   result, decide), each labelled as input, output or your call; tap a field to jump to its

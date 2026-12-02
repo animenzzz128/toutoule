@@ -72,8 +72,9 @@ describe('decision', () => {
     await user.click(screen.getByLabelText('I read the HARD flag'));
     expect(approve.disabled).toBe(false);
     await user.click(approve);
-    expect(screen.getAllByText('Approved').length).toBeGreaterThan(0);
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull());
+    // the status box says it; no toast repeats it
+    expect(screen.getAllByText('Approved')).toHaveLength(1);
   });
 
   it('needs a reason to reject', async () => {
@@ -100,6 +101,22 @@ describe('language and new postings', () => {
     await user.paste('x'.repeat(250));
     await user.click(screen.getByRole('button', { name: 'Run triage' }));
     expect(await screen.findByText(/Live analysis is not connected/, {}, { timeout: 2000 })).toBeTruthy();
+  });
+
+  it('loads a pasted sample at once, without animating checks that are not running', async () => {
+    const long = 'A real posting. '.repeat(20);
+    const sample: Case = { ...cleanCase, source: long };
+    localStorage.setItem('ttl-lang', '"en"');
+    const user = userEvent.setup();
+    render(<App data={{ ...data, cases: [hardCase, sample] }} autoTour={false} />);
+    await user.click(screen.getAllByRole('button', { name: 'New posting' })[0]);
+    await user.click(screen.getByLabelText('Paste the full job description'));
+    await user.paste(long);
+    await user.click(screen.getByRole('button', { name: 'Run triage' }));
+    expect(screen.queryByText(/Check every quote/)).toBeNull();
+    // the old replay took more than two seconds of ticking steps; now it is immediate
+    expect(await screen.findByText('Saved run loaded', {}, { timeout: 500 })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Databricks' }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('refuses a paste too short to be a posting', async () => {
