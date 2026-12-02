@@ -450,6 +450,43 @@ learning cost is lower than ADR-001 assumed. Jinja2 is no longer needed. Phase B
 
 ---
 
+## D-018 · 2026-12-02 · Call the same Claude models through OpenRouter; no model router
+
+**Context.** The Anthropic key in `.env` started returning 401, which blocked the Chinese demo
+case (cnp-11). The owner chose to pay through OpenRouter instead, and asked whether
+OpenRouter's "Jev Router" (`typesafe/jev-router`) would be the best model for the project.
+
+**Options.** (a) Jev Router: it picks a model and a reasoning effort for each request and is
+billed at whichever model it picks; its own base model, Jev, returns decisions rather than
+text. (b) Another model family through OpenRouter (DeepSeek, Qwen, GPT). (c) The same Claude
+models, reached through OpenRouter's Anthropic-format endpoint.
+
+**Decision.** (c).
+1. (a) is rejected. A router can answer two runs of the eval with two different models, so a
+   change in a metric could no longer be traced to one change (05_EVAL_SPEC: one change per
+   version). It also takes over the cost rule in CLAUDE.md (small model for extraction, large
+   for scoring), and OpenRouter's page for it does not say which model answered.
+2. (b) is not ruled out but is not this change. OpenRouter's Anthropic-format endpoint
+   serves Claude only, so another family needs a second client; and a model change of any kind
+   is B5's question (D-015), answered by the eval, not by the price list.
+3. With `OPENROUTER_API_KEY` set, `toutoule.llm.build_client` sends every call to
+   `https://openrouter.ai/api` with the same request, including structured output. Code and
+   records keep Claude's own model ids (`claude-haiku-4-5`); only the outgoing request uses
+   OpenRouter's name (`anthropic/claude-haiku-4.5`), so the extraction cache, eval runs and
+   demo records stay comparable with direct runs.
+4. Every call is served by Anthropic itself (`provider.only = ["anthropic"]`,
+   `require_parameters`): some other hosts of the same model on OpenRouter do not support
+   structured output, and a run should not change host part-way.
+5. Without `OPENROUTER_API_KEY` nothing changes: calls go straight to Anthropic.
+
+**Consequences.** Token prices are Anthropic's; OpenRouter adds 5.5% when credits are bought.
+Résumé text now also passes through OpenRouter on its way to Anthropic. The first run through
+OpenRouter should match the last direct baseline before anything else changes. Noted for B5:
+Claude Haiku 5.5 costs $0.10 / $0.50 per million tokens against $1 / $5 for the current
+extraction model, Claude Haiku 4.5.
+
+---
+
 ## Template for new entries
 
 ```markdown

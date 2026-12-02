@@ -11,12 +11,11 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import NamedTuple, get_args
 
-from anthropic import Anthropic
 from pydantic import BaseModel
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from toutoule import config, extract, models, redflags, schemas, score
+from toutoule import config, extract, llm, models, redflags, schemas, score
 from toutoule.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
@@ -427,10 +426,10 @@ def recent_jobs(session: Session, limit: int = 10) -> list[JobSummary]:
 
 
 def build_client(settings: Settings) -> extract.ModelClient:
-    """The real Anthropic client, with the key read exactly as the CLI reads it.
+    """The real model client: Anthropic directly, or through OpenRouter (llm.build_client).
 
     This is also the seam the app's tests replace: they swap this function for one that
     returns a fake, which works because the app looks the name up on this module at call
     time rather than holding its own copy.
     """
-    return Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
+    return llm.build_client(settings)

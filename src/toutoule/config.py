@@ -7,13 +7,14 @@ and CI can import this module without a .env file.
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, ValidationError
+from pydantic import Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # What each setting must look like. Shown to the user when a value is invalid.
 # Never include the actual value in a message: it might be the API key.
 _RULES: dict[str, str] = {
     "ANTHROPIC_API_KEY": "must be your Anthropic API key",
+    "OPENROUTER_API_KEY": "must be your OpenRouter API key",
     "DATABASE_URL": "must be a database URL, e.g. sqlite:///data/toutoule.db",
     "MATCH_THRESHOLD": "must be a whole number from 0 to 100",
     "EXTRACTION_MODEL": "must be a Claude model id, e.g. claude-haiku-4-5",
@@ -25,6 +26,12 @@ _RULES: dict[str, str] = {
 }
 
 
+MISSING_KEY = (
+    "Config error: ANTHROPIC_API_KEY or OPENROUTER_API_KEY is missing. "
+    "Set one in .env (see .env.example)."
+)
+
+
 class ConfigError(Exception):
     """A setting is missing or invalid. The message is one line and safe to print."""
 
@@ -34,8 +41,11 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file_encoding="utf-8", extra="ignore")
 
-    # SecretStr prints as '**********', so the key cannot leak through print or logs.
-    anthropic_api_key: SecretStr = Field(min_length=1)
+    # SecretStr prints as '**********', so a key cannot leak through print or logs.
+    # One of the two keys is needed (D-018): with OPENROUTER_API_KEY set, model calls go
+    # through OpenRouter; otherwise straight to Anthropic. An empty value counts as unset.
+    anthropic_api_key: SecretStr | None = None
+    openrouter_api_key: SecretStr | None = None
     database_url: str = Field(min_length=1)
     match_threshold: int = Field(ge=0, le=100)
     # Small, cheap model for extraction (tech spec §10). It must support structured output.
@@ -52,6 +62,12 @@ class Settings(BaseSettings):
     owner_graduation: str = Field(default="2027-05", pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
     owner_degree: Literal["bachelor", "master", "phd"] = "master"
 
+    # A field validator runs on the raw value before it becomes a SecretStr ("before").
+    @field_validator("anthropic_api_key", "openrouter_api_key", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
 
 def get_settings(env_file: Path | str | None = ".env") -> Settings:
     """Load and validate settings, raising ConfigError if any setting is bad.
@@ -60,10 +76,13 @@ def get_settings(env_file: Path | str | None = ".env") -> Settings:
     Pass env_file=None to read only the environment (the tests do this).
     """
     try:
-        return Settings(_env_file=env_file)
+        settings = Settings(_env_file=env_file)
     except ValidationError as error:
         # 'from None' drops the long pydantic error chain; our message says it all.
         raise ConfigError(_describe(error)) from None
+    if settings.anthropic_api_key is None and settings.openrouter_api_key is None:
+        raise ConfigError(MISSING_KEY)
+    return settings
 
 
 def _describe(error: ValidationError) -> str:

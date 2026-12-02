@@ -207,7 +207,7 @@ Full list: [eval spec §7](docs/05_EVAL_SPEC.md).
 
 ```bash
 uv sync                                        # install dependencies
-cp .env.example .env                           # then fill in ANTHROPIC_API_KEY
+cp .env.example .env                           # then fill in ANTHROPIC_API_KEY or OPENROUTER_API_KEY
 uv run python -m toutoule.cli check-config     # confirm the settings parse
 uv run python -m toutoule.cli init-db          # create the tables
 uv run streamlit run app/streamlit_app.py

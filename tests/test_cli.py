@@ -40,7 +40,7 @@ def test_check_config_reports_missing_key(
     assert exit_code == 1
     error_output = capsys.readouterr().err
     assert error_output.count("\n") == 1  # exactly one line
-    assert "ANTHROPIC_API_KEY is missing" in error_output
+    assert "ANTHROPIC_API_KEY or OPENROUTER_API_KEY is missing" in error_output
 
 
 def test_real_command_exits_without_traceback(tmp_path: Path) -> None:
@@ -57,7 +57,8 @@ def test_real_command_exits_without_traceback(tmp_path: Path) -> None:
 
     assert result.returncode == 1
     assert "Traceback" not in result.stderr
-    assert result.stderr.startswith("Config error: ANTHROPIC_API_KEY is missing.")
+    assert result.stderr.startswith("Config error: ")
+    assert "is missing" in result.stderr
 
 
 @pytest.mark.usefixtures("valid_env")
@@ -97,9 +98,9 @@ def jd_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def use_fake_client(monkeypatch: pytest.MonkeyPatch, *answers: str) -> FakeClient:
-    """Make the CLI build our fake instead of the real Anthropic client."""
+    """Make the CLI build our fake instead of the real model client."""
     fake = FakeClient(*answers)
-    monkeypatch.setattr("toutoule.cli.Anthropic", lambda **_: fake)
+    monkeypatch.setattr("toutoule.triage.build_client", lambda _settings: fake)
     return fake
 
 

@@ -125,7 +125,7 @@ It ranks and recommends. The human decides. Removing that step removes the produ
 
 ## Stack
 
-Python 3.12 · uv · Pydantic v2 · SQLAlchemy (SQLite → Postgres) · Anthropic API ·
+Python 3.12 · uv · Pydantic v2 · SQLAlchemy (SQLite → Postgres) · Anthropic API (direct or through OpenRouter, D-018) ·
 Streamlit · openpyxl · pytest · ruff · GitHub Actions
 
 **Do not add:** React or any frontend framework, vector databases, fine-tuning,
