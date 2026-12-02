@@ -6,6 +6,16 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **Interactive web app replaces the static showcase (D-017, ADR-012):** a React + Vite app in
+  `web/`, deployed to the same GitHub Pages address. Three steps (choose a posting, read the
+  result, decide), each labelled as input, output or your call; tap a field to jump to its
+  verified quote in the posting; English and Chinese; a first-visit guide (driver.js);
+  animation with `motion`. It shows saved runs and never calls a model.
+- `toutoule.site` now exports `cases.json` with the posting text and the position of every
+  verified quote, found with the verifier's own normalization; Jinja2 is no longer used.
+- CI runs the web app's Vitest suite and build.
+
 ### Added
 - **Phase F — Static showcase (D-016, ADR-010):** `toutoule.site` renders the saved demo
   cases to plain HTML with Jinja2 templates in `web/`, and `.github/workflows/pages.yml`

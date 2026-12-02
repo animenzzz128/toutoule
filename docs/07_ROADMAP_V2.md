@@ -160,6 +160,9 @@ email links.
 | F3 Pages deploy | `.github/workflows/pages.yml`, `.github/workflows/ci.yml` | Push to `main` publishes; PR CI builds the site |
 | F4 Front door | `README.md`, `CHANGELOG.md` | README points to Pages first, Streamlit second |
 
+> **2026-12-02 ([D-017](06_DECISION_LOG.md)).** The static showcase was replaced the same day
+> by an interactive React app (ADR-012). F1's tests now check the exported quote positions.
+
 #### Phase G — Live "try your own posting" · optional, after Phase C
 
 | Task | Done when |
