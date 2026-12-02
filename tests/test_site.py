@@ -1,101 +1,68 @@
-"""The static showcase keeps the evidence rules the Streamlit page keeps (ADR-010)."""
+"""The web app's data keeps the evidence rules: positions come from the verifier's own
+normalization, and a quote that is not in the text gets no highlight (ADR-012)."""
 
-import re
+import json
 from pathlib import Path
 
 import pytest
-from markupsafe import escape
 
-from toutoule import demo, site, triage
+from toutoule import demo, evalset, site
+from toutoule.extract import normalize_text
 
-
-def field_html(page: str, name: str) -> str:
-    """The <section> drawn for one field. Field sections never nest, so the first closing
-    tag after the opening one ends it."""
-    match = re.search(rf'<section class="field" id="field-{name}".*?</section>', page, re.S)
-    assert match, f"no section for field {name}"
-    return match.group(0)
+RAW = evalset.EVAL_DIR / "raw"
 
 
 @pytest.fixture(scope="module")
-def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    out = tmp_path_factory.mktemp("site")
-    site.build(out)
-    return out
+def exported(tmp_path_factory: pytest.TempPathFactory) -> dict:
+    path = site.export(tmp_path_factory.mktemp("web"))
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def test_builds_home_and_one_page_per_case_with_no_client(built: Path) -> None:
-    cases = demo.list_cases()
-    assert (built / "index.html").is_file()
-    assert (built / "static" / "style.css").is_file()
-    assert (built / ".nojekyll").is_file()
-    home = (built / "index.html").read_text(encoding="utf-8")
-    for case in cases:
-        assert (built / "cases" / f"{case.id}.html").is_file()
-        assert f'href="cases/{case.id}.html"' in home
+def test_posting_text_matches_the_verifier_position_for_position() -> None:
+    for case in demo.list_cases():
+        raw = (RAW / f"{case.id}.txt").read_text(encoding="utf-8")
+        assert site.posting_text(raw).replace("\n", " ") == normalize_text(raw)
 
 
-@pytest.mark.parametrize("record", demo.list_records(), ids=lambda record: record.case.id)
-def test_every_field_shows_its_quote_or_not_stated(built: Path, record: demo.DemoRecord) -> None:
-    page = (built / "cases" / f"{record.case.id}.html").read_text(encoding="utf-8")
-    for item in [*record.view.critical, *record.view.other]:
-        section = field_html(page, item.name)
-        if item.stated:
-            assert item.evidence and escape(item.evidence) in section
-            assert "Not stated" not in section
-        else:
-            assert "Not stated" in section
-            assert "<blockquote" not in section  # never a quote for an absent field
+def test_every_case_is_exported_with_its_posting(exported: dict) -> None:
+    assert [case["id"] for case in exported["cases"]] == [c.id for c in demo.list_cases()]
+    assert set(exported["rules"]) == {"R1", "R2", "R3", "R4", "R5", "R6"}
+    assert all(case["source"] for case in exported["cases"])
 
 
-@pytest.mark.parametrize("record", demo.list_records(), ids=lambda record: record.case.id)
-def test_every_flag_names_the_rule_that_decided_it(built: Path, record: demo.DemoRecord) -> None:
-    page = (built / "cases" / f"{record.case.id}.html").read_text(encoding="utf-8")
-    for flag in record.view.flags:
-        assert f"rule {flag.rule_id}." in page
-        assert escape(site.environment().globals["rules"][flag.rule_id]) in page
+def test_stated_fields_point_at_their_quote_and_unstated_ones_at_nothing(exported: dict) -> None:
+    for case in exported["cases"]:
+        flat = case["source"].replace("\n", " ")
+        for field in [*case["view"]["critical"], *case["view"]["other"]]:
+            if not field["stated"]:
+                assert field["span"] is None
+                continue
+            start, end = field["span"]
+            assert flat[start:end] == normalize_text(field["evidence"])
 
 
-def hostile(record: demo.DemoRecord, **changes: object) -> demo.DemoRecord:
-    """A copy of a saved case with outside text replaced. model_copy skips validation,
-    which is the point: the template must be safe even for text no validator vetted."""
-    return record.model_copy(update={"view": record.view.model_copy(update=changes)})
+def test_flags_point_at_their_evidence(exported: dict) -> None:
+    for case in exported["cases"]:
+        flat = case["source"].replace("\n", " ")
+        for flag in case["view"]["flags"]:
+            start, end = flag["span"]
+            assert flat[start:end] == normalize_text(flag["evidence"])
 
 
-def render_case(record: demo.DemoRecord) -> str:
-    return site.environment().get_template("case.html").render(record=record, root="../")
-
-
-def test_text_from_a_posting_is_escaped_never_read_as_html() -> None:
-    record = demo.list_records()[0]
-    script = "<script>alert(1)</script>"
-    stated = triage.FieldView(name="deadline", value=script, stated=True, evidence=script)
-    page = render_case(hostile(record, company=script, title=script, critical=[stated]))
-    assert script not in page
-    assert escape(script) in page
-
-
-@pytest.mark.parametrize("url", ["javascript:alert(1)", "data:text/html,x", "ftp://x"])
-def test_only_web_addresses_become_links(url: str) -> None:
-    page = render_case(hostile(demo.list_records()[0], url=url))
-    assert f'href="{escape(url)}"' not in page
-    assert "Open the original posting" not in page
-    assert escape(url) in page  # still shown, as text
-
-
-def test_unverified_pairs_are_counted_never_shown() -> None:
-    record = demo.list_records()[0]
-    score = record.view.scores[0].model_copy(update={"unverified_pairs": 2})
-    page = render_case(hostile(record, scores=[score]))
-    assert "2 pair(s) hidden" in page
+def test_a_quote_not_in_the_text_gets_no_span() -> None:
+    text = site.posting_text("Deadline: 1 March\nWe sponsor visas.")
+    assert site.find_span(text, "Deadline: 1 March We sponsor") == (0, 28)
+    assert site.find_span(text, "We do not sponsor visas.") is None
+    assert site.find_span(text, None) is None
+    assert site.find_span(text, "   ") is None
 
 
 def test_an_empty_demo_folder_fails_loudly(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(demo, "DEMO_DIR", tmp_path / "empty")
     with pytest.raises(ValueError, match="no demo cases"):
-        site.build(tmp_path / "out")
+        site.export(tmp_path / "out")
 
 
-def test_safe_url() -> None:
-    assert site.safe_url("https://example.com/job") == "https://example.com/job"
-    assert site.safe_url("javascript:alert(1)") is None
+def test_a_missing_posting_fails_loudly(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="no posting text"):
+        site.export(tmp_path / "out", raw_dir=tmp_path / "nowhere")
