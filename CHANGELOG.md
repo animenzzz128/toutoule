@@ -20,6 +20,13 @@ follow [Semantic Versioning](https://semver.org/).
   the posting, one SCARCE flag (R4, application cap).
 
 ### Changed
+- **Web app leads with the evidence (D-019, F6):** the extracted fields now sit beside the
+  posting, with each answer highlighted where it was quoted, on the first screen; the rule
+  flags come first, as the eligibility answer; fit by résumé version moves to the side column
+  as one row per version. The dashboard kit is gone: a plain top bar replaces the black icon
+  rail, one page surface replaces the floating frame, there are no stat cards, icon coins or
+  counting dots, lime marks only the highlights, the selected field and Approve, and motion
+  only reports a change of state. Screenshots before and after: `docs/img/d019/`.
 - **Web app accessibility and copy (D-019, F5):** the keyboard focus ring now shows on the
   dark sidebar, flag card and phone step bar; grey text reaches 4.5:1 and control edges 3:1;
   bars and meters animate with transforms, not height and width; every colour comes from a

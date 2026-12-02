@@ -1,4 +1,4 @@
-import { Check, Quote } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Strings } from '../i18n';
@@ -52,12 +52,14 @@ export function Evidence(props: { c: Case; t: Strings; active: string | null; se
   }, [active, c.id, reduce]);
 
   return (
-    <div className="evidence">
-      <div className="card-head wide">
-        <span className="ic"><Quote size={15} /></span>
-        <div><h3>{t.evidence}</h3><p>{t.evidenceHint}</p></div>
+    <div className="evidence panel">
+      <div className="evidence-head">
+        <div>
+          <h3>{t.evidence}</h3>
+          <p className="note-line">{t.evidenceHint}</p>
+        </div>
         <LayoutGroup id="scope">
-          <span className="seg" role="group">
+          <span className="seg" role="group" aria-label={t.evidence}>
             {(['key', 'all'] as const).map((s) => (
               <button key={s} aria-pressed={scope === s} onClick={() => setScope(s)}>
                 {scope === s && <motion.span layoutId="seg-bg" className="seg-bg" />}
@@ -68,34 +70,30 @@ export function Evidence(props: { c: Case; t: Strings; active: string | null; se
         </LayoutGroup>
       </div>
 
-      <motion.div className="fields" layout>
-        {fields.map((f, i) =>
-          f.stated ? (
-            <motion.button
-              layout
-              key={f.name}
-              className={'field' + (active === f.name ? ' active' : '')}
-              aria-pressed={active === f.name}
-              onClick={() => setActive(active === f.name ? null : f.name)}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0, transition: { delay: i * 0.04 } }}
-              whileHover={{ x: 3 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <small>{t.fields[f.name] ?? f.name}</small>
-              <b>{f.value}</b>
-              {f.span && <span className="found" role="img" aria-label={t.verified} title={t.verified}><Check size={13} /></span>}
-            </motion.button>
-          ) : (
-            <motion.div layout key={f.name} className="field static" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { delay: i * 0.04 } }}>
-              <small>{t.fields[f.name] ?? f.name}</small>
-              <span className="ns">{t.notStated}</span>
-            </motion.div>
-          ),
-        )}
-      </motion.div>
+      <ul className="fields">
+        {fields.map((f) => (
+          <li key={f.name}>
+            {f.stated ? (
+              <button
+                className={'field' + (active === f.name ? ' active' : '')}
+                aria-pressed={active === f.name}
+                onClick={() => setActive(active === f.name ? null : f.name)}
+              >
+                <small>{t.fields[f.name] ?? f.name}</small>
+                <b>{f.value}</b>
+                {f.span && <span className="found" role="img" aria-label={t.verified} title={t.verified}><Check size={14} /></span>}
+              </button>
+            ) : (
+              <div className="field static">
+                <small>{t.fields[f.name] ?? f.name}</small>
+                <span className="ns">{t.notStated}</span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
 
-      <div className="source" ref={box} tabIndex={0} aria-label="Posting text">
+      <div className="source" ref={box} tabIndex={0} aria-label={t.postingText}>
         {parts.map((p) => {
           if (!p.cover.length) return p.text;
           const keys = p.cover.map((m) => m.key);

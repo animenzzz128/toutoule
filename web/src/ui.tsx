@@ -1,7 +1,4 @@
-// Small shared pieces: the logo, a step header, safe browser storage and a count-up number.
-
-import { animate, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+// Small shared pieces: the logo and safe browser storage.
 
 /** A posting card with a highlighter stroke and a tick: read the posting, check it, trust it. */
 export function Logo({ size = 40 }: { size?: number }) {
@@ -15,18 +12,6 @@ export function Logo({ size = 40 }: { size?: number }) {
       <circle className="lg-tick" cx="29" cy="29" r="6.5" strokeWidth="2" />
       <path className="lg-check" d="M26.2 29.2l2 2 3.6-4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
-  );
-}
-
-type Tone = 'input' | 'output' | 'you';
-
-/** A step's name, with its number drawn in the step's tone (dashed in, filled out, solid yours). */
-export function StepHeader(props: { n: number; title: string; tone: Tone }) {
-  return (
-    <div className="step">
-      <span className={`num t-${props.tone}`} aria-hidden="true">{props.n}</span>
-      <h2>{props.title}</h2>
-    </div>
   );
 }
 
@@ -48,22 +33,3 @@ export const store = {
     }
   },
 };
-
-/** A number that counts up to its value whenever the value changes. */
-export function CountUp({ value }: { value: number }) {
-  const reduce = useReducedMotion();
-  const [shown, setShown] = useState(reduce ? value : 0);
-  useEffect(() => {
-    if (reduce) {
-      setShown(value);
-      return;
-    }
-    const controls = animate(0, value, {
-      duration: 0.9,
-      ease: [0.2, 0.8, 0.2, 1],
-      onUpdate: (v) => setShown(Math.round(v)),
-    });
-    return () => controls.stop();
-  }, [value, reduce]);
-  return <span className="tnum">{shown}</span>;
-}

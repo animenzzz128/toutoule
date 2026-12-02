@@ -44,17 +44,17 @@ export function NewPosting(props: { open: boolean; t: Strings; cases: Case[]; on
       <form className="dlg" onSubmit={submit}>
         <div className="dlg-head">
           <h2 id="np-title">{t.newPosting}</h2>
-          <button type="button" className="icon-btn" aria-label={t.close} onClick={onClose}><X size={18} /></button>
+          <button type="button" className="icon-btn" aria-label={t.close} onClick={onClose}><X size={18} aria-hidden="true" /></button>
         </div>
         <AnimatePresence mode="wait" initial={false}>
           {phase === 'input' || phase === 'short' ? (
-            <motion.div key="in" className="dlg-body" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+            <motion.div key="in" className="dlg-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <textarea aria-label={t.paste} placeholder={t.paste} value={text} onChange={(e) => setText(e.target.value)} />
               {phase === 'short' && <div className="note" role="alert">{t.short}</div>}
               <div className="chips">
                 <span>{t.samples}</span>
                 {cases.map((c) => (
-                  <button type="button" key={c.id} className="tab" onClick={() => setText(c.source)}>{c.view.company}</button>
+                  <button type="button" key={c.id} className="chip" onClick={() => setText(c.source)}>{c.view.company}</button>
                 ))}
               </div>
               <div className="row">
@@ -63,7 +63,7 @@ export function NewPosting(props: { open: boolean; t: Strings; cases: Case[]; on
               </div>
             </motion.div>
           ) : (
-            <motion.div key="nolive" className="dlg-body" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+            <motion.div key="nolive" className="dlg-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <div className="note" role="alert">{t.notLive}</div>
               <div className="row"><button type="button" className="btn no" onClick={() => setPhase('input')}>{t.back}</button></div>
             </motion.div>
