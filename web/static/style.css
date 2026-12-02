@@ -1,0 +1,187 @@
+/* TouTouLe showcase. One idea: the posting, marked up. Quotes from postings are set in a
+   serif like printed text and highlighted the way a reader marks a page; everything the
+   system says about them is set in the sans. "Not stated" is drawn as an empty, dashed
+   slot, because absence is a value here, not a blank. */
+
+:root {
+  --paper: #f6f7f4;
+  --ink: #18211e;
+  --muted: #56625d;
+  --rule: #d3d9d5;
+  --marker: #ffe66b;
+  --verified: #1f6247;
+  --hard: #a32a2a;
+  --scarce: #8a5200;
+  --urgent: #3b4d78;
+  --sans: "Public Sans", "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+  --serif: "Source Serif 4", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --measure: 46rem;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--paper); color: var(--ink); }
+
+body {
+  margin: 0;
+  font: 400 1rem/1.55 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+main, .masthead, footer {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--urgent); outline-offset: 2px; }
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+  font-size: 0.9375rem;
+}
+.wordmark { font-weight: 750; text-decoration: none; }
+
+h1, h2, h3 { line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 750; letter-spacing: -0.02em; }
+h2 { font-size: 1.375rem; font-weight: 750; margin: 3.5rem 0 1rem; }
+h3 { font-size: 0.9375rem; font-weight: 600; color: var(--muted); }
+
+.note { color: var(--muted); font-size: 0.9375rem; }
+
+/* The memorable thing: a quote marked like a printed page. */
+.quote {
+  margin: 0.35rem 0 0;
+  font: 400 1.0625rem/1.7 var(--serif);
+}
+mark {
+  background: linear-gradient(transparent 12%, var(--marker) 12%, var(--marker) 88%, transparent 88%);
+  color: inherit;
+  padding: 0 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Home */
+.hero { padding: 2.5rem 0 1rem; }
+.lede { font-size: 1.1875rem; max-width: 38rem; margin: 1.25rem 0 2.25rem; }
+
+.excerpt {
+  margin: 0;
+  padding: 1.75rem 0 0;
+  border-top: 2px solid var(--ink);
+}
+.excerpt figcaption { color: var(--muted); font-size: 0.9375rem; margin-bottom: 1rem; }
+.excerpt-row {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 1.5rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.margin-note { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.875rem; line-height: 1.4; }
+.margin-note strong { color: var(--ink); font-weight: 600; }
+.open-case { display: inline-block; margin-top: 1.25rem; font-weight: 600; }
+
+.cases { list-style: none; padding: 0; margin: 0; }
+.cases li { padding: 1.1rem 0; border-bottom: 1px solid var(--rule); }
+.cases li:first-child { border-top: 1px solid var(--rule); }
+.cases a { display: block; text-decoration: none; }
+.cases a:hover .case-title { text-decoration: underline; }
+.case-company { display: block; font-weight: 750; }
+.case-title { display: block; }
+
+.counts { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin: 0.6rem 0 0; font-size: 0.875rem; }
+.counts div { display: flex; gap: 0.4rem; }
+.counts dt { color: var(--muted); }
+.counts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.steps { padding-left: 1.4rem; }
+.steps li { margin-bottom: 0.75rem; padding-left: 0.3rem; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.75rem 0.6rem 0; border-bottom: 1px solid var(--rule); }
+thead th { font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--ink); }
+tbody th { font-weight: 600; }
+.results td { font-variant-numeric: tabular-nums; }
+
+/* Case page */
+.crumb { margin: 1rem 0 2rem; font-size: 0.9375rem; }
+.case-head h1 { font-size: clamp(1.6rem, 4vw, 2.25rem); }
+.case-head h1 .case-company { color: var(--muted); font-size: 0.6em; margin-bottom: 0.35rem; letter-spacing: 0; }
+.case-head .counts { margin-top: 1.25rem; padding: 0.9rem 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+
+.flag { border-left: 4px solid var(--urgent); padding: 0.1rem 0 0.4rem 1rem; margin-bottom: 1.25rem; }
+.flag p { margin: 0; }
+.flag-hard { border-color: var(--hard); }
+.flag-hard strong { color: var(--hard); }
+.flag-scarce { border-color: var(--scarce); }
+.flag-scarce strong { color: var(--scarce); }
+.flag-urgent strong { color: var(--urgent); }
+
+.field {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 1.5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.field h3 { padding-top: 0.15rem; }
+.field p { margin: 0; }
+.value { font-weight: 600; }
+.found { color: var(--verified); font-size: 0.8125rem; margin-top: 0.4rem !important; }
+.found::before { content: "✓ "; }
+.not-stated {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border: 1.5px dashed var(--muted);
+  border-radius: 3px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.scores tr.recommended th, .scores tr.recommended td { font-weight: 600; }
+.scores td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar {
+  display: inline-block;
+  width: calc(var(--fit) * 1.6);
+  max-width: 10rem;
+  height: 0.55rem;
+  margin-right: 0.75rem;
+  background: var(--ink);
+  vertical-align: middle;
+}
+
+details { border-bottom: 1px solid var(--rule); padding: 0.9rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+.dimensions { padding-left: 1.2rem; }
+.dimensions li { margin-bottom: 0.5rem; }
+.pairs { margin: 1rem 0; }
+.pairs td:first-child { font-family: var(--serif); width: 45%; }
+.gaps-head { font-weight: 600; margin-bottom: 0; }
+
+footer {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 40rem) {
+  .excerpt-row, .field { grid-template-columns: 1fr; gap: 0.4rem; }
+  .masthead { flex-direction: column; gap: 0.25rem; }
+  .scores td { white-space: normal; }
+}
+
+@media print {
+  html { background: none; }
+  .masthead a:last-child, footer { display: none; }
+}
