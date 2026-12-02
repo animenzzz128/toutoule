@@ -25,7 +25,12 @@ def test_posting_text_matches_the_verifier_position_for_position() -> None:
 
 
 def test_every_case_is_exported_with_its_posting(exported: dict) -> None:
-    assert [case["id"] for case in exported["cases"]] == [c.id for c in demo.list_cases()]
+    ids = [case["id"] for case in exported["cases"]]
+    assert sorted(ids) == sorted(c.id for c in demo.list_cases())
+    assert ids[0] == site.ORDER[0]
+    if site.ORDER[1] in ids:  # the Chinese case, once built, is second
+        assert ids[1] == site.ORDER[1]
+    assert all(case["resume_language"] in ("en", "zh") for case in exported["cases"])
     assert set(exported["rules"]) == {"R1", "R2", "R3", "R4", "R5", "R6"}
     assert all(case["source"] for case in exported["cases"])
 

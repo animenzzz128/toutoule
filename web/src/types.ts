@@ -58,6 +58,7 @@ export interface Case {
   built_on: string;
   extraction_model: string;
   score_model: string;
+  resume_language?: 'en' | 'zh';
   source: string;
   view: View;
 }

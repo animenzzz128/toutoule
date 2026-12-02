@@ -17,6 +17,10 @@ from toutoule.extract import normalize_text
 
 Span = tuple[int, int] | None
 
+# Cases named here come first, in this order (the Chinese case second, D-017); any other
+# saved case follows in file order.
+ORDER = ("cnc-01", "cnp-11")
+
 
 def posting_text(raw: str) -> str:
     """The posting as the app shows it: each line normalized, blank lines dropped.
@@ -56,6 +60,7 @@ def case_payload(record: demo.DemoRecord, raw: str) -> dict[str, Any]:
         "built_on": record.built_on.isoformat(),
         "extraction_model": record.extraction_model,
         "score_model": record.score_model,
+        "resume_language": record.resume_language,
         "source": text,
         "view": view,
     }
@@ -63,7 +68,10 @@ def case_payload(record: demo.DemoRecord, raw: str) -> dict[str, Any]:
 
 def export(out: Path, raw_dir: Path = evalset.EVAL_DIR / "raw") -> Path:
     """Write cases.json into out and return its path."""
-    records = demo.list_records()
+    records = sorted(
+        demo.list_records(),
+        key=lambda r: ORDER.index(r.case.id) if r.case.id in ORDER else len(ORDER),
+    )
     if not records:
         raise ValueError(f"no demo cases in {demo.DEMO_DIR}; the app would be empty")
     cases = []

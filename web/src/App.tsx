@@ -119,7 +119,7 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
                     </LayoutGroup>
                     <div className="posting">
                       <b title={v.title}>{v.title}</b>
-                      <span className="pill">{t.savedRun}</span>
+                      <span className="pill">{c.resume_language === 'zh' ? t.savedRunZh : t.savedRun}</span>
                       {/^https?:\/\//.test(v.url) && (
                         <a href={v.url} target="_blank" rel="noopener noreferrer" aria-label={t.open} title={t.open}><ArrowUpRight size={16} /></a>
                       )}
