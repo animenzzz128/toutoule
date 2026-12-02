@@ -6,6 +6,7 @@ import { Evidence } from './components/Evidence';
 import { FitPanel } from './components/FitPanel';
 import { NewPosting } from './components/NewPosting';
 import { ResultCards } from './components/ResultCards';
+import { StepBar } from './components/StepBar';
 import { STRINGS, type Lang } from './i18n';
 import { startTour } from './tour';
 import type { Data, Decision as D } from './types';
@@ -127,7 +128,7 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
                   </div>
                 </motion.section>
 
-                <motion.section variants={enter} custom={2} initial="hidden" animate="shown">
+                <motion.section id="step-result" variants={enter} custom={2} initial="hidden" animate="shown">
                   <StepHeader n={2} title={t.s2} hint={t.s2hint} tag={t.output} tone="output" />
                   <AnimatePresence mode="wait">
                     <motion.div key={c.id} className="output" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}>
@@ -149,6 +150,7 @@ export function App({ data, autoTour = true }: { data: Data; autoTour?: boolean 
           </main>
         </div>
       </div>
+      <StepBar t={t} />
       <NewPosting
         open={dialog}
         t={t}

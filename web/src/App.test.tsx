@@ -1,7 +1,7 @@
 // The rules the page shows, checked on a small fixture shaped like cases.json.
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { marksFor } from './components/Evidence';
 import type { Case, Data } from './types';
@@ -108,5 +108,17 @@ describe('language and new postings', () => {
     await user.type(screen.getByLabelText('Paste the full job description'), 'too short');
     await user.click(screen.getByRole('button', { name: 'Run triage' }));
     expect(screen.getByText('That is too short to be a job description.')).toBeTruthy();
+  });
+});
+
+describe('phone step bar', () => {
+  it('marks one step as current and jumps to the step that is tapped', async () => {
+    const user = setup();
+    const bar = within(screen.getByRole('navigation', { name: 'Steps' }));
+    expect(bar.getAllByRole('button').filter((b) => b.getAttribute('aria-current') === 'step')).toHaveLength(1);
+    const jump = vi.spyOn(Element.prototype, 'scrollIntoView');
+    await user.click(bar.getByRole('button', { name: /Decide/ }));
+    expect(jump.mock.contexts[0]).toBe(document.getElementById('step-decide'));
+    jump.mockRestore();
   });
 });

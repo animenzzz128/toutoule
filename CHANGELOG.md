@@ -12,6 +12,11 @@ follow [Semantic Versioning](https://semver.org/).
   result, decide), each labelled as input, output or your call; tap a field to jump to its
   verified quote in the posting; English and Chinese; a first-visit guide (driver.js);
   animation with `motion`. It shows saved runs and never calls a model.
+- **Phones:** below 760 px the three steps also sit in a bottom bar that jumps to each step
+  and marks the one on screen; the posting text stays pinned above the field list, so a
+  tapped field always shows its sentence; output cards are half as tall; "New posting" opens
+  as a bottom sheet; tap targets are at least 44 px where they matter. Checked at 360 and
+  390 px wide with no sideways scrolling.
 - `toutoule.site` now exports `cases.json` with the posting text and the position of every
   verified quote, found with the verifier's own normalization; Jinja2 is no longer used.
 - CI runs the web app's Vitest suite and build.

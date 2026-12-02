@@ -232,14 +232,71 @@ dialog::backdrop { background: rgba(18, 20, 18, .45); }
   .grid { grid-template-columns: minmax(0, 1fr); }
   .col.side { position: static; grid-template-columns: 1fr 1fr; display: grid; }
 }
+/* Step bar: phones only (below). */
+.stepbar { display: none; }
+section[id] { scroll-margin-top: 12px; }
+
+/* Phones: one column, read top to bottom, steps in a bar under the thumb. */
 @media (max-width: 760px) {
-  .page { padding-block: 8px; }
+  .page { padding-top: 8px; padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
   .frame { grid-template-columns: minmax(0, 1fr); padding: 8px; border-radius: 22px; gap: 12px; }
   .rail { position: static; height: auto; flex-direction: row; padding: 6px 10px; }
   .rail .logo { margin: 0 6px 0 0; }
-  .main { padding: 6px; }
+  .main { padding: 6px; gap: 20px; }
+  .headline { font-size: clamp(27px, 8.2vw, 34px); }
   .cards, .col.side, .evidence { grid-template-columns: minmax(0, 1fr); }
-  .source { max-height: 360px; }
+  .input { padding: 12px; }
+
+  /* Output cards: number and meter share a row, so each card is about half as tall. */
+  .card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 14px; padding: 14px; }
+  .card-head, .flaglist, .clear { grid-column: 1 / -1; }
+  .big { margin: 12px 0 0; }
+  .big b { font-size: 42px; }
+  .big small { margin-top: 18px; }
+  .pills { justify-content: flex-end; gap: 4px; margin-bottom: 4px; }
+  .pills i { height: 28px; }
+
+  /* Evidence: the posting sits above the fields and stays on screen while they scroll, so a
+     tapped field always shows its sentence. */
+  .evidence .card-head.wide { order: -2; }
+  .evidence .source { order: -1; position: sticky; top: 8px; z-index: 2; max-height: 38vh; background: var(--frame); border: 1.5px solid var(--line); box-shadow: 0 18px 30px -14px rgba(0, 0, 0, .35); }
+
+  /* Fit (an output) before the decision (yours). */
+  #step-decide { order: 1; }
+  .bar .track { height: 130px; }
+
+  /* Thumb-sized targets. */
+  .tab { height: 44px; }
+  .posting a { padding: 12px; }
+  .seg button { height: 38px; }
+  .check { min-height: 44px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--hard); }
+  details summary { padding: 10px 0; }
+  .status button { padding: 10px 6px; }
+
+  /* New posting opens as a sheet from the bottom edge. */
+  dialog { width: 100%; max-width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: 26px 26px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); overflow: auto; }
+  dialog[open] { animation: sheet .32s var(--ease); }
+  .dlg h2 { font-size: 26px; }
+  .dlg textarea { min-height: 150px; }
+  .row .btn { flex: 1; }
+
+  .stepbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 40; padding: 5px; border-radius: 22px; background: var(--rail); color: var(--rail-ink); box-shadow: 0 20px 40px -16px rgba(0, 0, 0, .5); }
+  .stepbar button { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 54px; padding: 6px 4px; border: 0; border-radius: 17px; background: none; color: inherit; opacity: .66; font-size: 11.5px; font-weight: 500; line-height: 1.2; transition: opacity .2s; }
+  .stepbar button[aria-current] { opacity: 1; }
+  .stepbar-bg { position: absolute; inset: 0; border-radius: inherit; background: rgba(255, 255, 255, .13); z-index: -1; }
+  .stepbar .num { width: 22px; height: 22px; font-size: 11px; margin: 0; }
+  .stepbar .num.t-input { border-color: var(--rail-ink); }
+  .stepbar .num.t-you { background: var(--rail-ink); color: var(--rail); }
+  .stepbar-label { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+}
+@keyframes sheet { from { transform: translateY(100%); } }
+
+/* Touch screens: a tap must not leave a hover lift behind. */
+@media (hover: none) {
+  .tab:hover, .rail-btn:hover, .bar:hover .track { transform: none; }
+  .card:hover { box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
