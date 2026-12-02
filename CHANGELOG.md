@@ -6,6 +6,21 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Phase F — Static showcase (D-016, ADR-010):** `toutoule.site` renders the saved demo
+  cases to plain HTML with Jinja2 templates in `web/`, and `.github/workflows/pages.yml`
+  publishes it to GitHub Pages on every push to `main`. No JavaScript and no model call.
+  Tests check the built pages: every stated field shows its verified quote, every unstated
+  field shows "Not stated", every flag names its rule, and posting text is escaped.
+- `demo.list_records()` returns saved cases with their build date and model names.
+
+### Changed
+- **Re-baseline (D-016):** Phase F now, then Phase B (B1, B2 first), then C1 and C2a–c.
+  Phases D and E are cut; Phase G (optional live backend) is planned in
+  `docs/07_ROADMAP_V2.md` §3a.
+- Jinja2 is a declared dependency; CI builds the site on every pull request.
+- README points to the showcase first and the Streamlit app second.
+
 ## [0.1.2] - 2026-10-27
 
 Phase A — Packaging (Roadmap v2, D-014). The first release built by two agent windows in
