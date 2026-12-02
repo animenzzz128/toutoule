@@ -14,6 +14,10 @@ follow [Semantic Versioning](https://semver.org/).
   comparable. One client builder (`toutoule.llm.build_client`) now serves the CLI, the app and
   the demo builder. A model router (OpenRouter's Jev Router) was considered and rejected
   because it would make eval runs impossible to attribute.
+- **Chinese demo case (cnp-11, Alibaba AI产品经理-智能体):** scored against Chinese translations
+  of the fictional sample résumés, and shown second in the web app. The first run through
+  OpenRouter: four calls (one extraction, three scores), every stated field's quote found in
+  the posting, one SCARCE flag (R4, application cap).
 
 ### Changed
 - **Interactive web app replaces the static showcase (D-017, ADR-012):** a React + Vite app in

@@ -1,0 +1,216 @@
+{
+  "case": {
+    "id": "cnp-11",
+    "company": "Alibaba",
+    "title": "AI产品经理-智能体",
+    "market": "CN"
+  },
+  "view": {
+    "job_id": 1,
+    "company": "Alibaba",
+    "title": "AI产品经理-智能体",
+    "url": "https://campus-talent.alibaba.com/campus/position/199908580004",
+    "status": "scored",
+    "critical": [
+      {
+        "name": "deadline",
+        "value": null,
+        "stated": false,
+        "evidence": null
+      },
+      {
+        "name": "visa_sponsorship",
+        "value": null,
+        "stated": false,
+        "evidence": null
+      },
+      {
+        "name": "graduation_window",
+        "value": "2026-10-31 - 2027-10-30",
+        "stated": true,
+        "evidence": "毕业起止时间要求\n2026-10-31 - 2027-10-30"
+      },
+      {
+        "name": "application_cap",
+        "value": "2个意向投递",
+        "stated": true,
+        "evidence": "每个业务集团/公司只有1次投递机会，且最多可选择 2 个意向投递"
+      },
+      {
+        "name": "materials_required",
+        "value": null,
+        "stated": false,
+        "evidence": null
+      }
+    ],
+    "other": [
+      {
+        "name": "location",
+        "value": "杭州",
+        "stated": true,
+        "evidence": "杭州"
+      },
+      {
+        "name": "work_model",
+        "value": null,
+        "stated": false,
+        "evidence": null
+      },
+      {
+        "name": "language_requirement",
+        "value": null,
+        "stated": false,
+        "evidence": null
+      },
+      {
+        "name": "start_date",
+        "value": null,
+        "stated": false,
+        "evidence": null
+      },
+      {
+        "name": "degree_requirement",
+        "value": "本科及以上",
+        "stated": true,
+        "evidence": "本科及以上学历"
+      }
+    ],
+    "flags": [
+      {
+        "rule_id": "R4",
+        "severity": "SCARCE",
+        "evidence": "每个业务集团/公司只有1次投递机会，且最多可选择 2 个意向投递"
+      }
+    ],
+    "has_hard_flag": false,
+    "scores": [
+      {
+        "resume_version": "ai_product",
+        "score": 58,
+        "dimensions": {
+          "domain_fit": {
+            "score": 5,
+            "reason": "独立 LLM Agent 项目和数据驱动的运营实习与岗位部分相符，但没有企业服务/OA/HR SaaS 或 Agent 与人协作产品的经历。"
+          },
+          "skills_overlap": {
+            "score": 6,
+            "reason": "Python、SQL、提示词评测和 PRD 有实际使用证据，但 RPA、低代码和用户增长指标（DAU/留存/NPS）没有体现。"
+          },
+          "seniority_fit": {
+            "score": 7,
+            "reason": "岗位面向应届生，简历是实习加独立项目的初级水平，所需学历也已满足，但没有正式的产品 0 到 1 负责经历。"
+          }
+        },
+        "verified_pairs": [
+          {
+            "requirement": "熟练使用SQL/Python分析用户行为数据，或具备基础技术开发能力",
+            "experience": "使用 Python 与 Tableau 分析 2.2 万+ 条零售数据（探索性与预测性分析），为大型建材零售商的三年展望识别关键指标。",
+            "verified": true
+          },
+          {
+            "requirement": "有Prompt工程优化或AIGC应用实践经验",
+            "experience": "在多个有记录的提示词版本中，关键字段错误相比纯提示词基线显著下降。",
+            "verified": true
+          },
+          {
+            "requirement": "定义并跟踪核心产品指标（DAU、留存、活跃度、NPS 等），用数据驱动决策",
+            "experience": "定义活动 KPI，从零搭建 40+ 个监控看板，覆盖 15 万+ 商家、达人、商品及活动数据点，用于诊断运营短板。",
+            "verified": true
+          }
+        ],
+        "unverified_pairs": 0,
+        "gaps": [
+          "岗位要求熟悉企业服务（OA、HR SaaS）、RPA 和低代码生态，简历中没有相关经历。",
+          "岗位要求主导 Agent 与人协作产品并建立用户反馈闭环、跟踪 DAU/留存/NPS，简历只有独立的个人项目，没有真实用户增长或反馈闭环的证据。"
+        ]
+      },
+      {
+        "resume_version": "strategy_bizops",
+        "score": 36,
+        "dimensions": {
+          "domain_fit": {
+            "score": 2,
+            "reason": "简历是策略运营、咨询分析和医疗数据分析，没有AI/智能体产品、企业服务或产品经理工作经历，只有数据分析和方案设计方面的可迁移习惯。"
+          },
+          "skills_overlap": {
+            "score": 3,
+            "reason": "有Python、SQL、Axure和KPI看板的使用证据，但岗位强调的AI技术框架、Prompt工程、RPA/低代码、AIGC应用都没有出现。"
+          },
+          "seniority_fit": {
+            "score": 7,
+            "reason": "岗位面向本科及以上应届生，简历是硕士在读加多段实习，层级匹配，但缺少产品从0到1的主导经验。"
+          }
+        },
+        "verified_pairs": [
+          {
+            "requirement": "熟练使用SQL/Python分析用户行为数据，或具备基础技术开发能力",
+            "experience": "使用 Python 和 Tableau 清洗并分析 2.2 万+ 条零售数据，通过探索性与预测性分析，为大型建材零售商的三年业务展望识别可执行指标。",
+            "verified": true
+          },
+          {
+            "requirement": "定义并跟踪核心产品指标（DAU、留存、活跃度、NPS 等），用数据驱动决策",
+            "experience": "从零搭建 40+ 个 Excel 活动监控看板，定义 KPI，累计分析 15 万+ 商家、达人、商品及活动层级数据点，追踪表现并诊断运营短板。",
+            "verified": true
+          },
+          {
+            "requirement": "逻辑清晰，能快速将抽象需求转化为可执行方案",
+            "experience": "用 Axure 设计 25+ 个零售平台网页，将销售洞察转化为可落地的数字化零售方案，参与制定详细实施蓝图。",
+            "verified": true
+          }
+        ],
+        "unverified_pairs": 0,
+        "gaps": [
+          "简历没有任何AI/Agent产品、Prompt工程、AIGC应用或RPA、低代码工具的经验，而这些是岗位的核心要求。",
+          "岗位要求主导产品从0到1、建立用户反馈闭环并跟踪DAU、留存等产品指标，简历只有运营分析，没有产品设计与迭代的主导经历。"
+        ]
+      },
+      {
+        "resume_version": "consulting",
+        "score": 40,
+        "dimensions": {
+          "domain_fit": {
+            "score": 3,
+            "reason": "岗位是AI智能体产品设计，简历为电商策略运营、咨询和医疗数据分析，没有AI产品或智能体相关工作，只有数据与跨部门协作可迁移。"
+          },
+          "skills_overlap": {
+            "score": 3,
+            "reason": "简历有Python、SQL和指标分析的使用证据，但没有AI技术框架、Prompt工程、RPA、低代码或企业服务经验，而这些是岗位重点。"
+          },
+          "seniority_fit": {
+            "score": 7,
+            "reason": "这是面向应届生的入门级岗位，简历有硕士学历和多段实习，层级匹配，但缺少岗位描述的产品主导与0到1经验。"
+          }
+        },
+        "verified_pairs": [
+          {
+            "requirement": "熟练使用SQL/Python分析用户行为数据，或具备基础技术开发能力",
+            "experience": "使用 Python 和 Tableau 清洗并分析 2.2 万+ 条零售数据，通过探索性与预测性分析，为大型建材零售商的三年业务展望识别可执行指标。",
+            "verified": true
+          },
+          {
+            "requirement": "定义并跟踪核心产品指标（DAU、留存、活跃度、NPS 等），用数据驱动决策",
+            "experience": "从零搭建 40+ 个 Excel 活动监控看板，定义 KPI，累计分析 15 万+ 商家、达人、商品及活动层级数据点，监控表现并诊断活动后的短板。",
+            "verified": true
+          },
+          {
+            "requirement": "与工程、设计、运营等同事和Agent紧密协作，推动产品从 0 到 1 及规模化增长",
+            "experience": "推动与数据科学、工程团队的跨部门投入",
+            "verified": true
+          }
+        ],
+        "unverified_pairs": 0,
+        "gaps": [
+          "没有AI/智能体产品、Prompt工程、AIGC应用或RPA、低代码工具的经验，而这是岗位的核心要求。",
+          "简历没有显示主导产品设计、建立用户反馈闭环或从0到1做产品的经历，也没有企业服务（OA、HR SaaS）背景。"
+        ]
+      }
+    ],
+    "recommended_version": "ai_product",
+    "profile": "sample",
+    "decision": null
+  },
+  "built_on": "2026-12-02",
+  "extraction_model": "claude-haiku-4-5",
+  "score_model": "claude-sonnet-5-5",
+  "resume_language": "zh"
+}
